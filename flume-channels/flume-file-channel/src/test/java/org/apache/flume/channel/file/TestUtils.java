@@ -16,6 +16,7 @@
  */
 package org.apache.flume.channel.file;
 
+import static org.awaitility.Awaitility.await;
 import static org.fest.reflect.core.Reflection.field;
 import static org.fest.reflect.core.Reflection.method;
 
@@ -40,6 +41,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 import org.apache.commons.io.FileUtils;
 import org.apache.flume.Channel;
@@ -183,6 +186,25 @@ public class TestUtils {
                 throw ioe;
             }
         }
+    }
+
+    /**
+     * Waits until the background backup of the last checkpoint completes.
+     */
+    public static void awaitCheckpointBackup(FileChannel channel) {
+        Log log = field("log").ofType(Log.class).in(channel).get();
+        FlumeEventQueue queue =
+                field("queue").ofType(FlumeEventQueue.class).in(log).get();
+        EventQueueBackingStore backingStore = field("backingStore")
+                .ofType(EventQueueBackingStore.class)
+                .in(queue)
+                .get();
+        // The checkpoint takes the only permit and the backup thread returns it when done.
+        Semaphore backupCompleted = field("backupCompletedSema")
+                .ofType(Semaphore.class)
+                .in(backingStore)
+                .get();
+        await("checkpoint backup").atMost(30, TimeUnit.SECONDS).until(() -> backupCompleted.availablePermits() > 0);
     }
 
     public static void doForcedCheckpoint(FileChannel channel) {
