@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns="https://logging.apache.org/xml/ns"
+       xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
+       type="added">
+  <description format="asciidoc">
+    Add the `-u`/`--conf-uri` and `-n`/`--name` options to the File Channel Integrity Tool, so that it verifies the data directories of every File Channel configured for an agent instead of requiring them to be listed with `-l`/`--dataDirs`.
+    The configuration is loaded in the same way as the agent's `-u` option, supports the `-a`/`--auth-provider`, `-user`/`--conf-user` and `-pwd`/`--conf-password` options, and also accepts a plain file path.
+  </description>
+</entry>
