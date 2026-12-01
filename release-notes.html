@@ -177,6 +177,9 @@
 <p>Add the <code>org.apache.flume.spi</code> service provider interfaces, so that sources, sinks, channels, channel selectors, sink processors, interceptors, event serializers, event deserializers and path managers can register a short <code>type</code> alias through <code>ServiceLoader</code>. Configuration filters use <code>org.apache.flume.configfilter.ConfigFilterProvider</code>, so that they do not depend on <code>flume-core</code>.</p>
 </li>
 <li>
+<p>Add the <code>-u</code>/<code>--conf-uri</code> and <code>-n</code>/<code>--name</code> options to the File Channel Integrity Tool, so that it verifies the data directories of every File Channel configured for an agent instead of requiring them to be listed with <code>-l</code>/<code>--dataDirs</code>. The configuration is loaded in the same way as the agent&#8217;s <code>-u</code> option, supports the <code>-a</code>/<code>--auth-provider</code>, <code>-user</code>/<code>--conf-user</code> and <code>-pwd</code>/<code>--conf-password</code> options, and also accepts a plain file path.</p>
+</li>
+<li>
 <p>Add <code>PrometheusHTTPMetricsServer</code>, which exposes Flume metrics to Prometheus (<a href="https://github.com/apache/logging-flume/pull/358">358</a>)</p>
 </li>
 <li>
@@ -413,6 +416,9 @@
 </li>
 <li>
 <p>Update <code>org.slf4j:slf4j-bom</code> to version <code>2.0.20</code> (<a href="https://github.com/apache/logging-flume/pull/516">516</a>)</p>
+</li>
+<li>
+<p>Update <code>org.xerial.snappy:snappy-java</code> to version <code>1.1.10.9</code> (<a href="https://github.com/apache/logging-flume/pull/523">523</a>)</p>
 </li>
 <li>
 <p>Update the third-party dependencies to their latest versions, including Jetty 12, Jackson and Apache Commons Lang 3 (<a href="https://github.com/apache/logging-flume/pull/447">447</a>, <a href="https://github.com/apache/logging-flume/pull/453">453</a>, <a href="https://github.com/apache/logging-flume/pull/454">454</a>, <a href="https://github.com/apache/logging-flume/pull/455">455</a>)</p>
