@@ -19,8 +19,12 @@ package org.apache.flume.tools;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import org.apache.commons.cli.CommandLine;
@@ -32,16 +36,26 @@ import org.apache.commons.cli.OptionBuilder;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 import org.apache.flume.Context;
-import org.apache.flume.Event;
 import org.apache.flume.FlumeException;
 import org.apache.flume.channel.file.CorruptEventException;
 import org.apache.flume.channel.file.EventUtils;
+import org.apache.flume.channel.file.FileChannel;
+import org.apache.flume.channel.file.FileChannelConfiguration;
 import org.apache.flume.channel.file.Log;
 import org.apache.flume.channel.file.LogFile;
 import org.apache.flume.channel.file.LogFileV3;
 import org.apache.flume.channel.file.LogRecord;
 import org.apache.flume.channel.file.Serialization;
 import org.apache.flume.channel.file.TransactionEventRecord;
+import org.apache.flume.conf.BasicConfigurationConstants;
+import org.apache.flume.conf.ConfigurationNotFoundException;
+import org.apache.flume.conf.FlumeConfiguration;
+import org.apache.flume.event.Event;
+import org.apache.flume.node.ConfigurationSource;
+import org.apache.flume.node.ConfigurationSourceFactory;
+import org.apache.flume.node.UriConfigurationProvider;
+import org.apache.flume.node.net.AuthorizationProvider;
+import org.apache.flume.node.net.BasicAuthorizationProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -157,7 +171,17 @@ public class FileChannelIntegrityTool implements FlumeTool {
                         "Comma-separated list of data "
                                 + "directories which the tool must verify. This option is mandatory")
                 .addOption("h", "help", false, "Display help")
-                .addOption("e", "eventValidator", true, "Fully Qualified Name of Event Validator Implementation");
+                .addOption("e", "eventValidator", true, "Fully Qualified Name of Event Validator Implementation")
+                .addOption(
+                        "u",
+                        "conf-uri",
+                        true,
+                        "Agent configuration URI. The data directories of the agent's file channels are verified. "
+                                + "May be repeated. Required if dataDirs is missing")
+                .addOption("n", "name", true, "The name of the agent. Required with conf-uri")
+                .addOption("a", "auth-provider", true, "Authorization provider class used to access conf-uri")
+                .addOption("user", "conf-user", true, "User name to access conf-uri")
+                .addOption("pwd", "conf-password", true, "Password to access conf-uri");
 
         Option property = OptionBuilder.withArgName("property=value")
                 .hasArgs(2)
@@ -173,18 +197,38 @@ public class FileChannelIntegrityTool implements FlumeTool {
             new HelpFormatter().printHelp("bin/flume-ng tool fcintegritytool ", options, true);
             return false;
         }
-        if (!commandLine.hasOption("dataDirs")) {
+        if (!commandLine.hasOption("dataDirs") && !commandLine.hasOption("conf-uri")) {
             new HelpFormatter()
-                    .printHelp("bin/flume-ng tool fcintegritytool ", "", options, "dataDirs is required.", true);
+                    .printHelp(
+                            "bin/flume-ng tool fcintegritytool ",
+                            "",
+                            options,
+                            "Either dataDirs or conf-uri is required.",
+                            true);
             return false;
-        } else {
-            String[] dataDirStr = commandLine.getOptionValue("dataDirs").split(",");
-            for (String dataDir : dataDirStr) {
-                File f = new File(dataDir);
-                if (!f.exists()) {
-                    throw new FlumeException("Data directory, " + dataDir + " does not exist.");
-                }
-                dataDirs.add(f);
+        }
+        if (commandLine.hasOption("dataDirs")) {
+            addDataDirs(commandLine.getOptionValue("dataDirs"));
+        }
+        if (commandLine.hasOption("conf-uri")) {
+            String agentName = commandLine.getOptionValue("name");
+            if (agentName == null || agentName.isEmpty()) {
+                new HelpFormatter()
+                        .printHelp(
+                                "bin/flume-ng tool fcintegritytool ",
+                                "",
+                                options,
+                                "name is required with conf-uri.",
+                                true);
+                return false;
+            }
+            AuthorizationProvider authorizationProvider = createAuthorizationProvider(commandLine, args);
+            if (authorizationProvider == null && commandLine.hasOption("auth-provider")) {
+                return false;
+            }
+            if (!addDataDirsFromConfiguration(
+                    commandLine.getOptionValues("conf-uri"), agentName, authorizationProvider)) {
+                return false;
             }
         }
 
@@ -213,6 +257,126 @@ public class FileChannelIntegrityTool implements FlumeTool {
             }
         }
         return true;
+    }
+
+    private void addDataDirs(String commaSeparatedDirs) {
+        for (String dataDir : commaSeparatedDirs.split(",")) {
+            dataDir = dataDir.trim();
+            if (dataDir.isEmpty()) {
+                continue;
+            }
+            File f = new File(dataDir);
+            if (!f.exists()) {
+                throw new FlumeException("Data directory, " + dataDir + " does not exist.");
+            }
+            if (!dataDirs.contains(f)) {
+                dataDirs.add(f);
+            }
+        }
+    }
+
+    private AuthorizationProvider createAuthorizationProvider(CommandLine commandLine, String[] args) {
+        String authProviderClass = commandLine.getOptionValue("auth-provider");
+        if (authProviderClass != null) {
+            try {
+                Class<?> clazz = Class.forName(authProviderClass);
+                Object obj = clazz.getDeclaredConstructor(String[].class).newInstance((Object[]) args);
+                if (obj instanceof AuthorizationProvider) {
+                    return (AuthorizationProvider) obj;
+                }
+                logger.error("The supplied authorization provider does not implement AuthorizationProvider");
+            } catch (ReflectiveOperationException ex) {
+                logger.error("Unable to create authorization provider: {}", ex.getMessage());
+            }
+            return null;
+        }
+        String confUser = commandLine.getOptionValue("conf-user");
+        String confPassword = commandLine.getOptionValue("conf-password");
+        if (confUser != null && !confUser.isEmpty() && confPassword != null && !confPassword.isEmpty()) {
+            return new BasicAuthorizationProvider(confUser, confPassword);
+        }
+        return null;
+    }
+
+    /**
+     * Loads the agent configuration from the given URIs and adds the data directories of every
+     * file channel configured for the agent.
+     */
+    private boolean addDataDirsFromConfiguration(
+            String[] uris, String agentName, AuthorizationProvider authorizationProvider) {
+        List<ConfigurationSource> configurationSources = new ArrayList<>();
+        for (String uri : uris) {
+            try {
+                ConfigurationSource source =
+                        ConfigurationSourceFactory.getConfigurationSource(toUri(uri), authorizationProvider, true);
+                if (source == null) {
+                    logger.error("Unsupported configuration URI: {}", uri);
+                    return false;
+                }
+                configurationSources.add(source);
+            } catch (ConfigurationNotFoundException ex) {
+                if (!ex.isOptional()) {
+                    logger.error("Configuration {} was not found", uri);
+                    return false;
+                }
+            } catch (URISyntaxException ex) {
+                logger.error("Invalid configuration URI {}: {}", uri, ex.getMessage());
+                return false;
+            }
+        }
+        FlumeConfiguration flumeConfiguration =
+                new UriConfigurationProvider(agentName, configurationSources, null, null, 0).getFlumeConfiguration();
+        FlumeConfiguration.AgentConfiguration agentConf = flumeConfiguration.getConfigurationFor(agentName);
+        if (agentConf == null) {
+            logger.error("No configuration found for agent {}", agentName);
+            return false;
+        }
+        int fileChannels = 0;
+        for (Map.Entry<String, Context> entry : agentConf.getChannelContext().entrySet()) {
+            Context context = entry.getValue();
+            if (!isFileChannel(context.getString(BasicConfigurationConstants.CONFIG_TYPE))) {
+                continue;
+            }
+            fileChannels++;
+            String channelDataDirs = context.getString(
+                    FileChannelConfiguration.DATA_DIRS, System.getProperty("user.home") + "/.flume/file-channel/data");
+            logger.info("Checking file channel {} with data directories {}", entry.getKey(), channelDataDirs);
+            addDataDirs(channelDataDirs);
+        }
+        if (fileChannels == 0) {
+            logger.error("Agent {} has no file channels configured", agentName);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Converts the argument to a URI. A value without a scheme is treated as a file path.
+     */
+    private static URI toUri(String value) throws URISyntaxException {
+        String optionalPrefix = "";
+        String location = value;
+        if (location.startsWith(ConfigurationSourceFactory.OPTIONAL)) {
+            optionalPrefix = ConfigurationSourceFactory.OPTIONAL;
+            location = location.substring(optionalPrefix.length());
+        }
+        URI uri;
+        try {
+            uri = new URI(location);
+        } catch (URISyntaxException ex) {
+            uri = null;
+        }
+        if (uri == null || uri.getScheme() == null || uri.getScheme().length() == 1) {
+            // No scheme (or a Windows drive letter): treat it as a file path.
+            uri = new File(location).getAbsoluteFile().toURI();
+        }
+        return new URI(optionalPrefix + uri);
+    }
+
+    private static boolean isFileChannel(String type) {
+        return type != null
+                && ("file".equals(type.toLowerCase(Locale.ROOT))
+                        || FileChannel.class.getName().equals(type));
     }
 
     /**

@@ -45,6 +45,8 @@ jobs:
           profile: ~
           whoami: ${{ github.ref_name }}-site-stg-out
           subdir: content/flume/2.x
+      install-required: true
+      npm-dependencies-ref: gha/v0
       target-branch: ${{ github.ref_name }}-site-stg-out
 
   deploy-site-pro:
@@ -59,11 +61,15 @@ jobs:
           profile: ~
           whoami: ${{ github.ref_name }}-out
           subdir: content/flume/2.x
+      install-required: true
+      npm-dependencies-ref: gha/v0
       target-branch: ${{ github.ref_name }}-out
 
   export-version:
     if: github.repository == 'apache/logging-flume' && startsWith(github.ref_name, 'release/')
-    runs-on: ubuntu-latest
+    # Exact runner labels usually have shorter queues than the `*-latest` aliases.
+    # See: https://github.com/actions/runner-images#available-images
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.export-version.outputs.version }}
     steps:
@@ -85,4 +91,6 @@ jobs:
           profile: ~
           whoami: ${{ github.ref_name }}-site-stg-out
           subdir: content/flume/${{ needs.export-version.outputs.version }}
+      install-required: true
+      # `npm-dependencies-ref` is omitted: the `package.json` committed in the repository is used
       target-branch: ${{ github.ref_name }}-site-stg-out
