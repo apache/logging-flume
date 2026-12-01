@@ -19,5 +19,8 @@ name: ROOT
 title: Apache Flume
 version: ~
 start_page: index.adoc
+asciidoc:
+  attributes:
+    flume-version: "${site-flume.version}"
 nav:
   - modules/ROOT/nav.adoc

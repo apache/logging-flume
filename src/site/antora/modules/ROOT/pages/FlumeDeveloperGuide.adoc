@@ -15,7 +15,7 @@
     limitations under the License.
 ////
 
-= Flume 1.11.0 Developer Guide
+= Flume 2.0.0 Developer Guide
 
 == Overview
 
@@ -24,9 +24,7 @@ efficiently collecting, aggregating and moving large amounts of log
 data from many different sources to a centralized data store.
 
 Apache Flume is a top-level project at the Apache Software Foundation.
-There are currently two release code lines available, versions 0.9.x and 1.x.
-This documentation applies to the 1.x codeline.
-For the 0.9.x codeline, please see the https://archive.cloudera.com/cdh/3/flume/DeveloperGuide/[Flume 0.9.x Developer Guide].
+Flume 1.x went into dormant status in 2024. This documentation applies to the 2.x codebase.
 
 == Architecture
 
@@ -37,12 +35,12 @@ flows from `Source` to `Channel` to `Sink`, and is represented by an
 implementation of the `Event` interface. An `Event` carries a payload (byte
 array) that is accompanied by an optional set of headers (string attributes).
 A Flume agent is a process (JVM) that hosts the components that allow
-`Event`s to flow from an external source to a external destination.
+``Event``s to flow from an external source to a external destination.
 
 image::DevGuide_image00.png[Agent component diagram]
 
-A `Source` consumes `Event`s having a specific format, and those
-`Event`s are delivered to the `Source` by an external source like a web
+A `Source` consumes ``Event``s having a specific format, and those
+``Event``s are delivered to the `Source` by an external source like a web
 server. For example, an `AvroSource` can be used to receive Avro `Event`s
 from clients or from other Flume agents in the flow. When a `Source` receives
 an `Event`, it stores it into one or more `Channel`s. The `Channel` is
@@ -52,7 +50,7 @@ which uses the local filesystem as its backing store. A `Sink` is responsible
 for removing an `Event` from the `Channel` and putting it into an external
 repository like HDFS (in the case of an `HDFSEventSink`) or forwarding it to
 the `Source` at the next hop of the flow. The `Source` and `Sink` within
-the given agent run asynchronously with the `Event`s staged in the
+the given agent run asynchronously with the ``Event``s staged in the
 `Channel`.
 
 === Reliability
@@ -64,12 +62,12 @@ from the `Channel` only after the `Event` is stored into the `Channel` of
 the next agent or stored in the terminal repository. This is how the single-hop
 message delivery semantics in Flume provide end-to-end reliability of the flow.
 Flume uses a transactional approach to guarantee the reliable delivery of the
-`Event`s. The `Source`s and `Sink`s encapsulate the
-storage/retrieval of the `Event`s in a `Transaction` provided by the
-`Channel`. This ensures that the set of `Event`s are reliably passed from
+`Event`s. The ``Source``s and ``Sink``s encapsulate the
+storage/retrieval of the ``Event``s in a `Transaction` provided by the
+`Channel`. This ensures that the set of ``Event``s are reliably passed from
 point to point in the flow. In the case of a multi-hop flow, the `Sink` from
 the previous hop and the `Source` of the next hop both have their
-`Transaction`s open to ensure that the `Event` data is safely stored in
+``Transaction``s open to ensure that the `Event` data is safely stored in
 the `Channel` of the next hop.
 
 == Building Flume
@@ -78,20 +76,28 @@ the `Channel` of the next hop.
 
 Check-out the code using Git. Click here for
 https://git-wip-us.apache.org/repos/asf/flume.git[the git repository root]
-or at https://github.com/apache/flume.git[GitHub].
+or at https://github.com/apache/logging-flume.git[GitHub].
 
-The Flume 1.x development happens under the branch "trunk" so this command line
+The Flume core development happens under the branch "trunk" so this command line
 can be used:
 
 ____
-git clone https://git-wip-us.apache.org/repos/asf/flume.git
+git clone https://git-wip-us.apache.org/repos/asf/logging-flume.git
 ____
 
 or
 
 ____
-git clone https://github.com/apache/flume.git
+git clone https://github.com/apache/logging-flume.git
 ____
+
+Many of the Flume components that have dependencies on third party products reside in their own
+GitHub repositories. For example, the Sources and Sinks that are based on Apache Avro or Apache Thrift
+to implement support for connectivity with other compatible services via Remote Procedure Call are
+located in the logging-flume-rpc GitHub project.
+
+A full list of Flume repositories can be found by navigating to https://github.com/orgs/apache/repositories
+and then entering "logging-flume" in the search box.
 
 === Compile/test Flume
 
@@ -114,27 +120,31 @@ that is part of Protocol Buffer as follows.
 . Add Apache license header to any of the generated files that are missing it
 . Rebuild and test Flume: `cd ../..; mvn clean install`
 
-== Developing custom components
+== Developing Flume Clients
 
 === Client
 
 The client operates at the point of origin of events and delivers them to a
 Flume agent. Clients typically operate in the process space of the application
-they are consuming data from. Flume currently supports Avro, log4j, syslog,
+they are consuming data from. Flume currently supports Avro, syslog,
 and Http POST (with a JSON body) as ways to transfer data from a external
 source. Additionally, there’s an `ExecSource` that can consume the output of a
-local process as input to Flume.
+local process as input to Flume. The Apache Logging project also has a
+Flume Appender for Log4j 2, however it is currently not part of the Log4j2 or
+Flume project's release process.
 
-It’s quite possible to have a use case where these existing options are not
+It is quite possible to have a use case where these existing options are not
 sufficient. In this case you can build a custom mechanism to send data to
 Flume. There are two ways of achieving this. The first option is to create a
-custom client that communicates with one of Flume’s existing `Source`s like
+custom client that communicates with one of Flume’s existing ``Source``s like
 `AvroSource` or `SyslogTcpSource`. Here the client should convert its data
 into messages understood by these Flume `Source`s. The other option is to
 write a custom Flume `Source` that directly talks with your existing client
 application using some IPC or RPC protocol, and then converts the client data
-into Flume `Event`s to be sent downstream. Note that all events stored
+into Flume ``Event``s to be sent downstream. Note that all events stored
 within the `Channel` of a Flume agent must exist as Flume `Event`s.
+https://github.com/apache/logging-flume-samples provides an example client
+that uses the Flume client API to send events to Flume.
 
 ==== Client SDK
 
@@ -155,237 +165,13 @@ by using a convenience implementation such as the SimpleEvent class, or by using
 
 ==== RPC clients - Avro and Thrift
 
-As of Flume 1.4.0, Avro is the default RPC protocol. The
-`NettyAvroRpcClient` and `ThriftRpcClient` implement the `RpcClient`
-interface. The client needs to create this object with the host and port of
-the target Flume agent, and can then use the `RpcClient` to send data into
-the agent. The following example shows how to use the Flume Client SDK API
-within a user's data-generating application:
-
-[source,java]
-----
-import java.nio.charset.Charset;
-import org.apache.flume.api.FlumeClientException;
-import org.apache.flume.api.RpcClient;
-import org.apache.flume.api.RpcClientFactory;
-import org.apache.flume.event.Event;
-import org.apache.flume.event.EventBuilder;
-
-public class MyApp {
-  public static void main(String[] args) {
-    MyRpcClientFacade client = new MyRpcClientFacade();
-    // Initialize client with the remote Flume agent's host and port
-    client.init("host.example.org", 41414);
-
-    // Send 10 events to the remote Flume agent. That agent should be
-    // configured to listen with an AvroSource.
-    String sampleData = "Hello Flume!";
-    for (int i = 0; i < 10; i++) {
-      client.sendDataToFlume(sampleData);
-    }
-
-    client.cleanUp();
-  }
-}
-
-class MyRpcClientFacade {
-  private RpcClient client;
-  private String hostname;
-  private int port;
-
-  public void init(String hostname, int port) {
-    // Setup the RPC connection
-    this.hostname = hostname;
-    this.port = port;
-    this.client = RpcClientFactory.getDefaultInstance(hostname, port);
-    // Use the following method to create a thrift client (instead of the above line):
-    // this.client = RpcClientFactory.getThriftInstance(hostname, port);
-  }
-
-  public void sendDataToFlume(String data) {
-    // Create a Flume Event object that encapsulates the sample data
-    Event event = EventBuilder.withBody(data, Charset.forName("UTF-8"));
-
-    // Send the event
-    try {
-      client.append(event);
-    } catch (FlumeClientException e) {
-      // clean up and recreate the client
-      client.close();
-      client = null;
-      client = RpcClientFactory.getDefaultInstance(hostname, port);
-      // Use the following method to create a thrift client (instead of the above line):
-      // this.client = RpcClientFactory.getThriftInstance(hostname, port);
-    }
-  }
-
-  public void cleanUp() {
-    // Close the RPC connection
-    client.close();
-  }
-
-}
-----
-
-The remote Flume agent needs to have an `AvroSource` (or a
-`ThriftSource` if you are using a Thrift client) listening on some port.
-Below is an example Flume agent configuration that's waiting for a connection
-from MyApp:
-
-[source,properties]
-----
-a1.channels = c1
-a1.sources = r1
-a1.sinks = k1
-
-a1.channels.c1.type = memory
-
-a1.sources.r1.channels = c1
-a1.sources.r1.type = avro
-# For using a thrift source set the following instead of the above line.
-# a1.source.r1.type = thrift
-a1.sources.r1.bind = 0.0.0.0
-a1.sources.r1.port = 41414
-
-a1.sinks.k1.channel = c1
-a1.sinks.k1.type = logger
-----
-
-For more flexibility, the default Flume client implementations
-(`NettyAvroRpcClient` and `ThriftRpcClient`) can be configured with these
-properties.
-The `avro` client type requires `flume-avro-client` on the classpath,
-and the `thrift` client type requires `flume-thrift-client`.
-
-[source,properties]
-----
-client.type = avro (or its alias default) or thrift
-
-hosts = h1                           # default client accepts only 1 host
-                                     # (additional hosts will be ignored)
-
-hosts.h1 = host1.example.org:41414   # host and port must both be specified
-                                     # (neither has a default)
-
-batch-size = 100                     # Must be >=1 (default: 100)
-
-connect-timeout = 20000              # Must be >=1000 (default: 20000)
-
-request-timeout = 20000              # Must be >=1000 (default: 20000)
-----
+This content is provided by the link:/flume/2.x/rpc/index.html[Flume RPC] module.
+See link:/flume/2.x/rpc/developer-guide.html#rpc-clients-avro-and-thrift[RPC clients - Avro and Thrift] in the Flume RPC documentation.
 
 ==== Secure RPC client - Thrift
 
-As of Flume 1.6.0, Thrift source and sink supports kerberos based authentication.
-The client needs to use the getThriftInstance method of `SecureRpcClientFactory`
-to get hold of a `SecureThriftRpcClient`. `SecureThriftRpcClient` extends
-`ThriftRpcClient` which implements the `RpcClient` interface.
-The kerberos authentication module resides in `flume-auth` module
-which is required in classpath,
-when using the `SecureRpcClientFactory`.
-Both the client
-principal and the client keytab should be passed in as parameters through the
-properties and they reflect the credentials of the client to authenticate
-against the kerberos KDC. In addition, the server principal of the destination
-Thrift source to which this client is connecting to, should also be provided.
-The following example shows how to use the `SecureRpcClientFactory`
-within a user's data-generating application:
-
-[source,java]
-----
-import java.nio.charset.Charset;
-import java.util.Properties;
-import org.apache.flume.api.FlumeClientException;
-import org.apache.flume.api.RpcClient;
-import org.apache.flume.api.RpcClientConfigurationConstants;
-import org.apache.flume.client.thrift.SecureRpcClientFactory;
-import org.apache.flume.event.Event;
-import org.apache.flume.event.EventBuilder;
-
-public class MyApp {
-  public static void main(String[] args) {
-    MySecureRpcClientFacade client = new MySecureRpcClientFacade();
-    // Initialize client with the remote Flume agent's host, port
-    Properties props = new Properties();
-    props.setProperty(RpcClientConfigurationConstants.CONFIG_CLIENT_TYPE, "thrift");
-    props.setProperty("hosts", "h1");
-    props.setProperty("hosts.h1", "client.example.org"+":"+ String.valueOf(41414));
-
-    // Initialize client with the kerberos authentication related properties
-    props.setProperty("kerberos", "true");
-    props.setProperty("client-principal", "flumeclient/client.example.org@EXAMPLE.ORG");
-    props.setProperty("client-keytab", "/tmp/flumeclient.keytab");
-    props.setProperty("server-principal", "flume/server.example.org@EXAMPLE.ORG");
-    client.init(props);
-
-    // Send 10 events to the remote Flume agent. That agent should be
-    // configured to listen with an AvroSource.
-    String sampleData = "Hello Flume!";
-    for (int i = 0; i < 10; i++) {
-      client.sendDataToFlume(sampleData);
-    }
-
-    client.cleanUp();
-  }
-}
-
-class MySecureRpcClientFacade {
-  private RpcClient client;
-  private Properties properties;
-
-  public void init(Properties properties) {
-    // Setup the RPC connection
-    this.properties = properties;
-    // Create the ThriftSecureRpcClient instance by using SecureRpcClientFactory
-    this.client = SecureRpcClientFactory.getThriftInstance(properties);
-  }
-
-  public void sendDataToFlume(String data) {
-    // Create a Flume Event object that encapsulates the sample data
-    Event event = EventBuilder.withBody(data, Charset.forName("UTF-8"));
-
-    // Send the event
-    try {
-      client.append(event);
-    } catch (FlumeClientException e) {
-      // clean up and recreate the client
-      client.close();
-      client = null;
-      client = SecureRpcClientFactory.getThriftInstance(properties);
-    }
-  }
-
-  public void cleanUp() {
-    // Close the RPC connection
-    client.close();
-  }
-}
-----
-
-The remote `ThriftSource` should be started in kerberos mode.
-Below is an example Flume agent configuration that's waiting for a connection
-from MyApp:
-
-[source,properties]
-----
-a1.channels = c1
-a1.sources = r1
-a1.sinks = k1
-
-a1.channels.c1.type = memory
-
-a1.sources.r1.channels = c1
-a1.sources.r1.type = thrift
-a1.sources.r1.bind = 0.0.0.0
-a1.sources.r1.port = 41414
-a1.sources.r1.kerberos = true
-a1.sources.r1.agent-principal = flume/server.example.org@EXAMPLE.ORG
-a1.sources.r1.agent-keytab = /tmp/flume.keytab
-
-
-a1.sinks.k1.channel = c1
-a1.sinks.k1.type = logger
-----
+This content is provided by the link:/flume/2.x/rpc/index.html[Flume RPC] module.
+See link:/flume/2.x/rpc/developer-guide.html#secure-rpc-client-thrift[Secure RPC client - Thrift] in the Flume RPC documentation.
 
 ==== Failover Client
 
@@ -555,106 +341,23 @@ request-timeout = 20000              # Must be >=1000 (default: 20000)
 
 === Embedded agent
 
-Flume has an embedded agent api which allows users to embed an agent in their
-application. This agent is meant to be lightweight and as such not all
-sources, sinks, and channels are allowed. Specifically the source used
-is a special embedded source and events should be send to the source
-via the put, putAll methods on the EmbeddedAgent object. Only File Channel
-and Memory Channel are allowed as channels while Avro Sink is the only
-supported sink. Interceptors are also supported by the embedded agent.
+This content is provided by the link:/flume/2.x/rpc/index.html[Flume RPC] module.
+See link:/flume/2.x/rpc/developer-guide.html#embedded-agent[Embedded agent] in the Flume RPC documentation.
 
-Note: The embedded agent has a dependency on hadoop-core.jar.
-
-Configuration of an Embedded Agent is similar to configuration of a
-full Agent. The following is an exhaustive list of configration options:
-
-Required properties are in *bold*.
-
-[cols=",,",options="header",]
-|===
-|Property Name |Default |Description
-|source.type |embedded |The only available source is the embedded source.
-|*channel.type* a|
---::
-  to MemoryChannel
-
-a|
-Either `memory` or `file` which correspond::
-  and FileChannel respectively.
-
-|channel.++*++ |-- |Configuration options for the channel type requested,
-|se |e MemoryChannel or |FileChannel user guide for an exhaustive list.
-|*sinks* |-- |List of sink names
-|*sink.type* |-- |Property name must match a name in the list of sinks.
-|Va |lue must be ++``++avro |++``++
-|sink.++*++ |-- |Configuration options for the sink.
-|Se |e AvroSink user gu |ide for an exhaustive list,
-|ho |wever note AvroSin |k requires at least hostname and port.
-|*processor.type* a|
---::
-  to FailoverS
-
-|Either `failover` or `load++_++balance` which correspond
-inksProcessor and LoadBalancingSinkProcessor respectively.
-|processor.++*++ |-- |Configuration options for the sink processor selected.
-|Se |e FailoverSinksPro |cessor and LoadBalancingSinkProcessor
-|us |er guide for an ex |haustive list.
-|source.interceptors |-- |Space-separated list of interceptors
-|source.interceptors.++*++ |-- |Configuration options for individual interceptors
-|sp |ecified in the sou |rce.interceptors property
-|===
-
-Below is an example of how to use the agent:
-
-[source,java]
-----
-Map<String, String> properties = new HashMap<String, String>();
-properties.put("channel.type", "memory");
-properties.put("channel.capacity", "200");
-properties.put("sinks", "sink1 sink2");
-properties.put("sink1.type", "avro");
-properties.put("sink2.type", "avro");
-properties.put("sink1.hostname", "collector1.apache.org");
-properties.put("sink1.port", "5564");
-properties.put("sink2.hostname", "collector2.apache.org");
-properties.put("sink2.port",  "5565");
-properties.put("processor.type", "load_balance");
-properties.put("source.interceptors", "i1");
-properties.put("source.interceptors.i1.type", "static");
-properties.put("source.interceptors.i1.key", "key1");
-properties.put("source.interceptors.i1.value", "value1");
-
-EmbeddedAgent agent = new EmbeddedAgent("myagent");
-
-agent.configure(properties);
-agent.start();
-
-List<Event> events = Lists.newArrayList();
-
-events.add(event);
-events.add(event);
-events.add(event);
-events.add(event);
-
-agent.putAll(events);
-
-...
-
-agent.stop();
-----
+== Developing custom components
 
 === Transaction interface
 
 The `Transaction` interface is the basis of reliability for Flume. All the
-major components (ie. `Source`s, `Sink`s and `Channel`s) must use a
+major components (ie. `Source`s, ``Sink``s and `Channel`s) must use a
 Flume `Transaction`.
 
 image::DevGuide_image01.png[Transaction sequence diagram]
 
 A `Transaction` is implemented within a `Channel` implementation. Each
 `Source` and `Sink` that is connected to a `Channel` must obtain a
-`Transaction` object. The `Source`s use a `ChannelProcessor`
-to manage the `Transaction`s, the `Sink`s manage them explicitly via
+`Transaction` object. The ``Source``s use a `ChannelProcessor`
+to manage the `Transaction`s, the ``Sink``s manage them explicitly via
 their configured `Channel`. The operation to stage an
 `Event` (put it into a `Channel`) or extract an `Event` (take it out of a
 `Channel`) is done inside an active `Transaction`. For example:
@@ -692,19 +395,108 @@ returns, the `Transaction` is now active/open and the `Event` is then put
 into the `Channel`. If the put is successful, then the `Transaction` is
 committed and closed.
 
+=== Providers
+
+Flume finds the class for a component from the `type` property in its configuration. The
+`type` can be the fully qualified class name of the component, or a short name, such as
+`memory` or `null`, that a provider registers. Providers are found with Java's
+`java.util.ServiceLoader`, so a component in any jar on the classpath can be selected by its
+short name. You do not need to change Flume itself.
+
+Each kind of component has its own provider interface in the `org.apache.flume.spi` package.
+All of them extend `ComponentProvider<T>`:
+
+[cols="1,1",options="header"]
+|===
+|Component |Provider interface
+|`Source` |`SourceProvider`
+|`Sink` |`SinkProvider`
+|`Channel` |`ChannelProvider`
+|`ChannelSelector` |`ChannelSelectorProvider`
+|`SinkProcessor` |`SinkProcessorProvider`
+|`Interceptor.Builder` |`InterceptorProvider`
+|`EventSerializer.Builder` |`EventSerializerProvider`
+|`EventDeserializer.Builder` |`EventDeserializerProvider`
+|===
+
+`ComponentProvider` has two methods:
+
+* `getName()` returns the value of the `type` property that selects the component. Flume
+  ignores case when it compares names.
+* `getComponentClass()` returns the component class. The class must have a public
+  no-argument constructor. For a component that is built with a builder, such as an
+  interceptor, this is the builder class.
+
+Most providers only map a fixed name to a fixed class, and `AbstractComponentProvider` does
+that for you. By convention, the provider is a public static nested class named `Provider`
+inside the component. Its public no-argument constructor passes the name and the class to
+the superclass:
+
+[source,java]
+----
+public class MySink extends AbstractSink implements Configurable {
+
+  // ... the Sink implementation ...
+
+  /**
+   * Provides the {@code mySink} sink type.
+   */
+  public static final class Provider extends AbstractComponentProvider<Sink>
+      implements SinkProvider {
+
+    public Provider() {
+      super("mySink", MySink.class);
+    }
+  }
+}
+----
+
+The provider must be registered so that the `ServiceLoader` can find it. Add the fully
+qualified name of the provider class to a file in the jar. The file is named after the
+provider interface:
+
+.META-INF/services/org.apache.flume.spi.SinkProvider
+----
+com.example.flume.MySink$Provider
+----
+
+Note the `$` between the component class and its nested `Provider` class. Flume's own
+components don't write this file by hand. They use the `@ServiceProvider` annotation from
+the bnd `biz.aQute.bnd.annotation` artifact, which generates the file at build time:
+
+[source,java]
+----
+@ServiceProvider(value = SinkProvider.class, resolution = Resolution.OPTIONAL)
+public static final class Provider extends AbstractComponentProvider<Sink>
+    implements SinkProvider {
+  ...
+}
+----
+
+After the provider is registered, the component can be configured by its short name:
+
+----
+a1.sinks.k1.type = mySink
+----
+
+Choose a name that other components are unlikely to use. If two providers register the same
+name, Flume logs an error when it loads the providers. It then fails with an error when a
+configuration uses that type. The fully qualified class name still works in that case. If a
+provider can't be loaded, Flume logs a warning, skips that provider and loads the others.
+
 === Sink
 
-The purpose of a `Sink` to extract `Event`s from the `Channel` and
+The purpose of a `Sink` to extract ``Event``s from the `Channel` and
 forward them to the next Flume Agent in the flow or store them in an external
-repository. A `Sink` is associated with exactly one `Channel`s, as
-configured in the Flume properties file. There’s one `SinkRunner` instance
+repository. A `Sink` is associated with exactly one `Channel`, as
+configured in the Flume properties file. There is one `SinkRunner` instance
 associated with every configured `Sink`, and when the Flume framework calls
 `SinkRunner.start()`, a new thread is created to drive the `Sink` (using
 `SinkRunner.PollingRunner` as the thread's `Runnable`). This thread manages
 the `Sink`’s lifecycle. The `Sink` needs to implement the `start()` and
 `stop()` methods that are part of the `LifecycleAware` interface. The
 `Sink.start()` method should initialize the `Sink` and bring it to a state
-where it can forward the `Event`s to its next destination. The
+where it can forward the ``Event``s to its next destination. The
 `Sink.process()` method should do the core processing of extracting the
 `Event` from the `Channel` and forwarding it. The `Sink.stop()` method
 should do the necessary cleanup (e.g. releasing resources). The `Sink`
@@ -777,11 +569,11 @@ public class MySink extends AbstractSink implements Configurable {
 === Source
 
 The purpose of a `Source` is to receive data from an external client and store
-it into the configured `Channel`s. A `Source` can get an instance of its own
+it into the configured `Channel`. A `Source` can get an instance of its own
 `ChannelProcessor` to process an `Event`, commited within a `Channel`
 local transaction, in serial. In the case of an exception, required
-`Channel`s will propagate the exception, all `Channel`s will rollback their
-transaction, but events processed previously on other `Channel`s will remain
+``Channel``s will propagate the exception, all ``Channel``s will rollback their
+transaction, but events processed previously on other ``Channel``s will remain
 committed.
 
 Similar to the `SinkRunner.PollingRunner` `Runnable`, there’s
@@ -793,14 +585,14 @@ such as starting and stopping. A `PollableSource` implementation must
 implement the `start()` and `stop()` methods that are declared in the
 `LifecycleAware` interface. The runner of a `PollableSource` invokes that
 `Source`'s `process()` method. The `process()` method should check for
-new data and store it into the `Channel` as Flume `Event`s.
+new data and store it into the `Channel` as Flume ``Event``s.
 
-Note that there are actually two types of `Source`s. The `PollableSource`
+Note that there are actually two types of ``Source``s. The `PollableSource`
 was already mentioned. The other is the `EventDrivenSource`. The
 `EventDrivenSource`, unlike the `PollableSource`, must have its own callback
 mechanism that captures the new data and stores it into the `Channel`. The
-`EventDrivenSource`s are not each driven by their own thread like the
-`PollableSource`s are. Below is an example of a custom `PollableSource`:
+``EventDrivenSource``s are not each driven by their own thread like the
+``PollableSource``s are. Below is an example of a custom `PollableSource`:
 
 [source,java]
 ----
@@ -861,11 +653,54 @@ public class MySource extends AbstractSource implements Configurable, PollableSo
 
 === Channel
 
-TBD
+Channels act as the intermediary between Sources and Sinks. A Source passes an event to the Channel, the
+Channel saves the event and then acknowledges that it has taken ownership of it as soon as possible.
+The Sink then retrieves the event, sends it downstream and then notifies the Channel that the event
+can be removed from the Channel.
+
+[source, java]
+----
+public class MyChannel extends BasicChannelSemantics {
+
+  @Override
+  public void configure(Context context) {
+    // Read any configuration properties for the Channel
+  }
+
+  @Override
+  protected BasicTransactionSemantics createTransaction() {
+    return new MyTransaction();
+  }
+
+  private class MyTransaction extends BasicTransactionSemantics {
+
+    @Override
+    protected void doPut(Event event) throws InterruptedException {
+      // Stage the event to be stored when the transaction is committed
+    }
+
+    @Override
+    protected Event doTake() throws InterruptedException {
+      // Return the next available event, or null if the Channel is empty
+      return null;
+    }
+
+    @Override
+    protected void doCommit() throws InterruptedException {
+      // Make the staged puts durable and permanently remove the taken events
+    }
+
+    @Override
+    protected void doRollback() throws InterruptedException {
+      // Discard staged puts and return taken events to the Channel
+    }
+  }
+}
+----
 
 === Initializable
 
-As of Flume 1.10.0 Sources, Sinks, and Channels may implement the Intitializable interface. Doing so
+Flume Sources, Sinks, and Channels may implement the Intitializable interface. Doing so
 allows the component to have access the materialized configuration before any of the components have been
 started. While this ability is quite useful when using the standard configuration, it is less useful when
 configuring using Spring Boot as Spring's autowiring generally can be used to accomplish the same thing.
