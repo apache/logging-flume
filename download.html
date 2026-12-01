@@ -86,27 +86,6 @@
     <a class="nav-link" href="release-notes.html">Release Notes</a>
   </li>
   <li class="nav-item" data-depth="1">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="flume-spring-boot/index.html">Flume Spring Boot</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="flume-spring-boot/download.html">Download</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="flume-spring-boot/releases/index.html">Releases</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="flume-spring-boot/releases/2.0.0.html">2.0.0</a>
-  </li>
-</ul>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="flume-spring-boot/source.html">Source</a>
-  </li>
-</ul>
-  </li>
-  <li class="nav-item" data-depth="1">
     <a class="nav-link" href="team.html">Team</a>
   </li>
   <li class="nav-item" data-depth="1">
@@ -116,7 +95,25 @@
     <a class="nav-link" href="source.html">Source Repository</a>
   </li>
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="subprojects.html">Subprojects</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/jms/index.html">Flume JMS</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/kafka/index.html">Flume Kafka</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/mongodb/index.html">Flume MongoDB</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/rpc/index.html">Flume RPC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/spring-boot/index.html">Flume Spring Boot</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="1">
     <a class="nav-link" href="testing.html">Testing</a>
@@ -160,65 +157,75 @@
 </aside>
 <article class="doc">
 <h1 class="page">Download</h1>
+<div id="preamble">
+<div class="sectionbody">
 <div class="paragraph">
-<p>Apache Flume is distributed under the <a href="https://www.apache.org/licenses/LICENSE-2.0.html">Apache License&#44; version 2.0</a></p>
+<p>Apache Flume is distributed under the <a href="https://www.apache.org/licenses/LICENSE-2.0.html">Apache License&#44; version 2.0</a>.</p>
 </div>
 <div class="paragraph">
-<p>The link in the Mirrors column should display a list of available mirrors with a default selection based on your
-inferred location. If you do not see that page, try a different browser. The checksum and signature are links to the
-originals on the main distribution server.</p>
+<p>You can manually download all published Apache Logging Services distributions, verify them, and see their licensing information by following the instructions in <a href="https://logging.apache.org/download.html">the Download page</a> of <a href="https://logging.apache.org">Logging Services</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="source-distribution"><a class="anchor" href="#source-distribution"></a>Source distribution</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You can download the source code of the latest Apache Flume release using the links below:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Source distribution files</caption>
 <colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 28.5714%;">
+<col style="width: 71.4286%;">
 </colgroup>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Flume binary (tar.gz)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dyn/closer.lua/flume/1.11.0/apache-flume-1.11.0-bin.tar.gz">apache-flume-1.11.0-bin.tar.gz</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-bin.tar.gz.sha512">apache-flume-1.11.0-bin.tar.gz.sha512</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-bin.tar.gz.asc">apache-flume-1.11.0-bin.tar.gz.asc</a></p></td>
+<th class="tableblock halign-left valign-top"><p class="tableblock">Sources</p></th>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dyn/closer.lua/logging/flume/2.0.0/apache-flume-2.0.0-src.zip">apache-flume-2.0.0-src.zip</a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Flume source (tar.gz)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dyn/closer.lua/flume/1.11.0/apache-flume-1.11.0-src.tar.gz">apache-flume-1.11.0-src.tar.gz</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-src.tar.gz.sha512">apache-flume-1.11.0-src.tar.gz.sha512</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-src.tar.gz.asc">apache-flume-1.11.0-src.tar.gz.asc</a></p></td>
+<th class="tableblock halign-left valign-top"><p class="tableblock">Checksum</p></th>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://downloads.apache.org/logging/flume/2.0.0/apache-flume-2.0.0-src.zip.sha512">apache-flume-2.0.0-src.zip.sha512</a></p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top"><p class="tableblock">Signature</p></th>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://downloads.apache.org/logging/flume/2.0.0/apache-flume-2.0.0-src.zip.asc">apache-flume-2.0.0-src.zip.asc</a></p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top"><p class="tableblock">Signing keys</p></th>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://downloads.apache.org/logging/KEYS">KEYS</a></p></td>
 </tr>
 </tbody>
 </table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
 <div class="paragraph">
-<p>It is essential that you verify the integrity of the downloaded files using the PGP or SHA512 signatures. Please read
-<a href="https://httpd.apache.org/dev/verification.html">Verifying Apache HTTP Server Releases</a> for more information on
-why you should verify our releases.</p>
+<p>The authenticity of the Apache Flume binary release is independently verified by the
+<a href="https://github.com/jvm-repo-rebuild/reproducible-central">Reproducible Builds for Maven Central Repository</a>
+project.
+You can check the reproducibility status of the artifacts on their
+<a href="https://github.com/jvm-repo-rebuild/reproducible-central/blob/master/content/org/apache/flume/flume/README.md"><code>org.apache.flume:flume</code> RB check</a> page.</p>
 </div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="previous-releases"><a class="anchor" href="#previous-releases"></a>Previous releases</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>The PGP signatures can be verified using PGP or GPG. First download the <a href="https://www.apache.org/dist/flume/KEYS">KEYS</a>
-as well as the asc signature file for the relevant distribution. Make sure you get these files from the
-<a href="https://www.apache.org/dist/flume/">main distribution directory</a> rather than from a mirror.
-Then verify the signatures using:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>% gpg --import KEYS
-% gpg --verify apache-flume-1.11.0-src.tar.gz.asc</pre>
+<p>All previous releases of Apache Flume can be found in the <a href="https://archive.apache.org/dist/logging/flume">archive repository</a>.
+Apache Flume 1.x releases can be found in the <a href="https://archive.apache.org/dist/flume">Apache Flume 1.x archive repository</a>.</p>
 </div>
 </div>
-<div class="paragraph">
-<p>Apache Flume 1.11.0 is signed by Ralph Goers B3D8E1BA</p>
-</div>
-<div class="paragraph">
-<p>In addition, you can verify the SHA512 checksum on the files. A Unix program called sha or sha512sum is included in
-many Unix distributions. Note that verifying the checksum is unnecessary if the PGP signature has been validated.</p>
-</div>
-<div class="paragraph">
-<p><strong>Previous_Releases</strong></p>
-</div>
-<div class="paragraph">
-<p>All previous releases of Apache Flume can be found in the <a href="https://archive.apache.org/dist/flume">archive repository</a>.</p>
 </div>
 </article>
   </div>
