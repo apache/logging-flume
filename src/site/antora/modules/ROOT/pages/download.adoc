@@ -16,38 +16,46 @@
 ////
 
 = Download
+:dist-url: https://downloads.apache.org/logging/flume/{flume-version}
+:mirror-url: https://www.apache.org/dyn/closer.lua/logging/flume/{flume-version}
 
-Apache Flume is distributed under the https://www.apache.org/licenses/LICENSE-2.0.html[Apache License&#44; version 2.0]
+Apache Flume is distributed under the https://www.apache.org/licenses/LICENSE-2.0.html[Apache License&#44; version 2.0].
 
-The link in the Mirrors column should display a list of available mirrors with a default selection based on your
-inferred location. If you do not see that page, try a different browser. The checksum and signature are links to the
-originals on the main distribution server.
+You can manually download all published Apache Logging Services distributions, verify them, and see their licensing information by following the instructions in https://logging.apache.org/download.html[the Download page] of https://logging.apache.org[Logging Services].
 
-[cols=",,,",]
+[#source-distribution]
+== Source distribution
+
+You can download the source code of the latest Apache Flume release using the links below:
+
+.Source distribution files
+[cols="2h,5"]
 |===
-|Apache Flume binary (tar.gz) |https://www.apache.org/dyn/closer.lua/flume/1.11.0/apache-flume-1.11.0-bin.tar.gz[apache-flume-1.11.0-bin.tar.gz] |https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-bin.tar.gz.sha512[apache-flume-1.11.0-bin.tar.gz.sha512] |https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-bin.tar.gz.asc[apache-flume-1.11.0-bin.tar.gz.asc]
-|Apache Flume source (tar.gz) |https://www.apache.org/dyn/closer.lua/flume/1.11.0/apache-flume-1.11.0-src.tar.gz[apache-flume-1.11.0-src.tar.gz] |https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-src.tar.gz.sha512[apache-flume-1.11.0-src.tar.gz.sha512] |https://www.apache.org/dist/flume/1.11.0/apache-flume-1.11.0-src.tar.gz.asc[apache-flume-1.11.0-src.tar.gz.asc]
+
+| Sources
+| {mirror-url}/apache-flume-{flume-version}-src.zip[apache-flume-{flume-version}-src.zip]
+
+| Checksum
+| {dist-url}/apache-flume-{flume-version}-src.zip.sha512[apache-flume-{flume-version}-src.zip.sha512]
+
+| Signature
+| {dist-url}/apache-flume-{flume-version}-src.zip.asc[apache-flume-{flume-version}-src.zip.asc]
+
+| Signing keys
+| https://downloads.apache.org/logging/KEYS[KEYS]
 |===
 
-It is essential that you verify the integrity of the downloaded files using the PGP or SHA512 signatures. Please read
-https://httpd.apache.org/dev/verification.html[Verifying Apache HTTP Server Releases] for more information on
-why you should verify our releases.
+[NOTE]
+====
+The authenticity of the Apache Flume binary release is independently verified by the
+https://github.com/jvm-repo-rebuild/reproducible-central[Reproducible Builds for Maven Central Repository]
+project.
+You can check the reproducibility status of the artifacts on their
+https://github.com/jvm-repo-rebuild/reproducible-central/blob/master/content/org/apache/flume/flume/README.md[`org.apache.flume:flume` RB check] page.
+====
 
-The PGP signatures can be verified using PGP or GPG. First download the https://www.apache.org/dist/flume/KEYS[KEYS]
-as well as the asc signature file for the relevant distribution. Make sure you get these files from the
-https://www.apache.org/dist/flume/[main distribution directory] rather than from a mirror.
-Then verify the signatures using:
+[#previous-releases]
+== Previous releases
 
-....
-% gpg --import KEYS
-% gpg --verify apache-flume-1.11.0-src.tar.gz.asc
-....
-
-Apache Flume 1.11.0 is signed by Ralph Goers B3D8E1BA
-
-In addition, you can verify the SHA512 checksum on the files. A Unix program called sha or sha512sum is included in
-many Unix distributions. Note that verifying the checksum is unnecessary if the PGP signature has been validated.
-
-*Previous++_++Releases*
-
-All previous releases of Apache Flume can be found in the https://archive.apache.org/dist/flume[archive repository].
+All previous releases of Apache Flume can be found in the https://archive.apache.org/dist/logging/flume[archive repository].
+Apache Flume 1.x releases can be found in the https://archive.apache.org/dist/flume[Apache Flume 1.x archive repository].
