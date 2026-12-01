@@ -303,12 +303,6 @@
         <version>7.6.0</version>
         <scope>test</scope>
       </dependency>
-      <dependency>
-        <groupId>org.mock-server</groupId>
-        <artifactId>mockserver-client-java</artifactId>
-        <version>3.10.8</version>
-        <scope>test</scope>
-      </dependency>
 
       <!-- Transitive dependencies pinned to satisfy `requireUpperBoundDeps`,
            so that resolution does not depend on declaration order.
