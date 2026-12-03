@@ -20,8 +20,8 @@ name: deploy-site
 on:
   push:
     branches:
-      - "trunk"
-      - "trunk-site-pro"
+      - "main"
+      - "main-site-pro"
       - "release/*"
     paths-ignore:
       - "**.md"
@@ -34,7 +34,7 @@ permissions: { }
 jobs:
 
   deploy-site-stg:
-    if: github.repository == 'apache/logging-flume' && github.ref_name == 'trunk'
+    if: github.repository == 'apache/logging-flume' && github.ref_name == 'main'
     uses: apache/logging-parent/.github/workflows/deploy-site-reusable.yaml@gha/v0
     # Write permissions for committing the generated site
     permissions:
@@ -50,7 +50,7 @@ jobs:
       target-branch: ${{ github.ref_name }}-site-stg-out
 
   deploy-site-pro:
-    if: github.repository == 'apache/logging-flume' && github.ref_name == 'trunk-site-pro'
+    if: github.repository == 'apache/logging-flume' && github.ref_name == 'main-site-pro'
     uses: apache/logging-parent/.github/workflows/deploy-site-reusable.yaml@gha/v0
     # Write permissions for committing the generated site
     permissions:
