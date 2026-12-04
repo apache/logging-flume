@@ -26,9 +26,7 @@ import org.apache.flume.FlumeException;
 import org.apache.flume.Sink;
 import org.apache.flume.SinkProcessor;
 import org.apache.flume.conf.ComponentConfiguration;
-import org.apache.flume.conf.ComponentWithClassName;
 import org.apache.flume.conf.Configurables;
-import org.apache.flume.conf.sink.SinkProcessorType;
 import org.apache.flume.spi.SinkProcessorProvider;
 import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
@@ -45,13 +43,8 @@ public class SinkProcessorFactory {
 
     private static final String DEFAULT_TYPE = "default";
 
-    @SuppressWarnings("deprecation")
     private static final ComponentRegistry<SinkProcessorProvider, SinkProcessor> REGISTRY = ComponentRegistry.of(
-            SinkProcessorProvider.class,
-            SinkProcessorProvider::of,
-            SinkProcessor.class,
-            "sink processor",
-            type -> ComponentWithClassName.getClassName(SinkProcessorType.class, type));
+            SinkProcessorProvider.class, SinkProcessorProvider::of, SinkProcessor.class, "sink processor");
 
     /**
      * <p>
@@ -64,7 +57,6 @@ public class SinkProcessorFactory {
      * @param sinks A non-null, non-empty list of sinks to be assigned to the
      *  processor
      * @return A configured SinkProcessor
-     * @see org.apache.flume.SinkProcessorType
      * @throws FlumeException Runtime exception thrown in the case of an invalid
      * processor configuration
      */
@@ -98,5 +90,15 @@ public class SinkProcessorFactory {
         processor.setSinks(sinks);
         Configurables.configure(processor, conf);
         return processor;
+    }
+
+    /**
+     * Returns the provider selected by a type.
+     *
+     * @param type a provider name or the fully qualified name of a sink processor class.
+     * @throws FlumeException if the type is unknown.
+     */
+    public static SinkProcessorProvider getProvider(String type) throws FlumeException {
+        return REGISTRY.getProvider(type);
     }
 }

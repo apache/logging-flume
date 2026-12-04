@@ -27,6 +27,7 @@ import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SINKS;
 import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SINKS_PREFIX;
 import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SOURCES;
 import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SOURCES_PREFIX;
+import static org.apache.flume.conf.ComponentConfigurationFactory.getConfigurationType;
 import static org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning.ERROR;
 import static org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning.WARNING;
 import static org.apache.flume.conf.FlumeConfigurationErrorType.AGENT_CONFIGURATION_INVALID;
@@ -46,7 +47,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
@@ -54,20 +54,26 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.flume.ChannelFactory;
 import org.apache.flume.Context;
+import org.apache.flume.SinkFactory;
+import org.apache.flume.SourceFactory;
+import org.apache.flume.channel.DefaultChannelFactory;
 import org.apache.flume.conf.ComponentConfiguration.ComponentType;
 import org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning;
 import org.apache.flume.conf.channel.ChannelConfiguration;
-import org.apache.flume.conf.channel.ChannelType;
+import org.apache.flume.conf.channel.ChannelConfiguration.ChannelConfigurationType;
 import org.apache.flume.conf.configfilter.ConfigFilterConfiguration;
-import org.apache.flume.conf.configfilter.ConfigFilterType;
+import org.apache.flume.conf.configfilter.ConfigFilterConfiguration.ConfigFilterConfigurationType;
 import org.apache.flume.conf.internal.SuppressFBWarnings;
 import org.apache.flume.conf.sink.SinkConfiguration;
+import org.apache.flume.conf.sink.SinkConfiguration.SinkConfigurationType;
 import org.apache.flume.conf.sink.SinkGroupConfiguration;
-import org.apache.flume.conf.sink.SinkType;
 import org.apache.flume.conf.source.SourceConfiguration;
-import org.apache.flume.conf.source.SourceType;
+import org.apache.flume.conf.source.SourceConfiguration.SourceConfigurationType;
 import org.apache.flume.configfilter.ConfigFilter;
+import org.apache.flume.sink.DefaultSinkFactory;
+import org.apache.flume.source.DefaultSourceFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -88,6 +94,10 @@ import org.apache.logging.log4j.Logger;
 public class FlumeConfiguration {
 
     private static final Logger logger = LogManager.getLogger();
+
+    private static final ChannelFactory CHANNEL_FACTORY = new DefaultChannelFactory();
+    private static final SourceFactory SOURCE_FACTORY = new DefaultSourceFactory();
+    private static final SinkFactory SINK_FACTORY = new DefaultSinkFactory();
 
     private final Map<String, AgentConfiguration> agentConfigMap;
     private final LinkedList<FlumeConfigurationError> errors;
@@ -485,31 +495,6 @@ public class FlumeConfiguration {
             errorList.add(new FlumeConfigurationError(agentName, key, errorType, level));
         }
 
-        private ChannelType getKnownChannel(String type) {
-            return getKnownComponent(type, ChannelType.values());
-        }
-
-        private SinkType getKnownSink(String type) {
-            return getKnownComponent(type, SinkType.values());
-        }
-
-        private SourceType getKnownSource(String type) {
-            return getKnownComponent(type, SourceType.values());
-        }
-
-        private ConfigFilterType getKnownConfigFilter(String type) {
-            return getKnownComponent(type, ConfigFilterType.values());
-        }
-
-        private <T extends ComponentWithClassName> T getKnownComponent(String type, T[] values) {
-            for (T value : values) {
-                if (value.toString().equalsIgnoreCase(type)) return value;
-                String src = value.getClassName();
-                if (src != null && src.equalsIgnoreCase(type)) return value;
-            }
-            return null;
-        }
-
         /**
          * If it is a known component it will do the full validation required for
          * that component, else it will do the validation required for that class.
@@ -522,7 +507,7 @@ public class FlumeConfiguration {
              * The logic for the following code:
              *
              * Is it a known component?
-             *  -Yes: Get the ChannelType and set the string name of that to
+             *  -Yes: Get the configuration type and set its name to
              *        config and set configSpecified to true.
              *  -No.Look for config type for the given component:
              *      -Config Found:
@@ -543,8 +528,10 @@ public class FlumeConfiguration {
                 // Context exists in map.
                 if (channelContext != null) {
                     // Get the configuration object for the channel:
-                    ChannelType chType =
-                            getKnownChannel(channelContext.getString(BasicConfigurationConstants.CONFIG_TYPE));
+                    String chType = getConfigurationType(
+                            channelContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
+                            type -> CHANNEL_FACTORY.getProvider(type).getName(),
+                            ChannelConfigurationType.class);
                     boolean configSpecified = false;
                     String config = null;
                     // Not a known channel - cannot do specific validation to this channel
@@ -556,7 +543,7 @@ public class FlumeConfiguration {
                             configSpecified = true;
                         }
                     } else {
-                        config = chType.toString().toUpperCase(Locale.ENGLISH);
+                        config = chType;
                         configSpecified = true;
                     }
 
@@ -614,8 +601,10 @@ public class FlumeConfiguration {
                 if (configFilterContext != null) {
 
                     // Get the configuration object for the channel:
-                    ConfigFilterType chType = getKnownConfigFilter(
-                            configFilterContext.getString(BasicConfigurationConstants.CONFIG_TYPE));
+                    String chType = getConfigurationType(
+                            configFilterContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
+                            type -> ConfigFilterFactory.getProvider(type).getName(),
+                            ConfigFilterConfigurationType.class);
                     boolean configSpecified = false;
                     String config = null;
                     // Not a known channel - cannot do specific validation to this channel
@@ -627,7 +616,7 @@ public class FlumeConfiguration {
                             configSpecified = true;
                         }
                     } else {
-                        config = chType.toString().toUpperCase(Locale.ENGLISH);
+                        config = chType;
                         configSpecified = true;
                     }
 
@@ -685,7 +674,7 @@ public class FlumeConfiguration {
              * The logic for the following code:
              *
              * Is it a known component?
-             *  -Yes: Get the SourceType and set the string name of that to
+             *  -Yes: Get the configuration type and set its name to
              *        config and set configSpecified to true.
              *  -No.Look for config type for the given component:
              *      -Config Found:
@@ -706,7 +695,10 @@ public class FlumeConfiguration {
                 String config = null;
                 boolean configSpecified = false;
                 if (srcContext != null) {
-                    SourceType srcType = getKnownSource(srcContext.getString(BasicConfigurationConstants.CONFIG_TYPE));
+                    String srcType = getConfigurationType(
+                            srcContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
+                            type -> SOURCE_FACTORY.getProvider(type).getName(),
+                            SourceConfigurationType.class);
                     if (srcType == null) {
                         config = srcContext.getString(CONFIG_CONFIG);
                         if (config == null || config.isEmpty()) {
@@ -715,7 +707,7 @@ public class FlumeConfiguration {
                             configSpecified = true;
                         }
                     } else {
-                        config = srcType.toString().toUpperCase(Locale.ENGLISH);
+                        config = srcType;
                         configSpecified = true;
                     }
                     try {
@@ -783,7 +775,7 @@ public class FlumeConfiguration {
              * The logic for the following code:
              *
              * Is it a known component?
-             *  -Yes: Get the SinkType and set the string name of that to
+             *  -Yes: Get the configuration type and set its name to
              *        config and set configSpecified to true.
              *  -No.Look for config type for the given component:
              *      -Config Found:
@@ -808,7 +800,10 @@ public class FlumeConfiguration {
                 } else {
                     String config = null;
                     boolean configSpecified = false;
-                    SinkType sinkType = getKnownSink(sinkContext.getString(BasicConfigurationConstants.CONFIG_TYPE));
+                    String sinkType = getConfigurationType(
+                            sinkContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
+                            type -> SINK_FACTORY.getProvider(type).getName(),
+                            SinkConfigurationType.class);
                     if (sinkType == null) {
                         config = sinkContext.getString(CONFIG_CONFIG);
                         if (config == null || config.isEmpty()) {
@@ -817,7 +812,7 @@ public class FlumeConfiguration {
                             configSpecified = true;
                         }
                     } else {
-                        config = sinkType.toString().toUpperCase(Locale.ENGLISH);
+                        config = sinkType;
                         configSpecified = true;
                     }
                     try {

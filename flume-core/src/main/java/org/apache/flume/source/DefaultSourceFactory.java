@@ -23,8 +23,6 @@ import com.google.common.base.Preconditions;
 import org.apache.flume.FlumeException;
 import org.apache.flume.Source;
 import org.apache.flume.SourceFactory;
-import org.apache.flume.conf.ComponentWithClassName;
-import org.apache.flume.conf.source.SourceType;
 import org.apache.flume.spi.SourceProvider;
 import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
@@ -35,13 +33,8 @@ public class DefaultSourceFactory implements SourceFactory {
 
     private static final Logger logger = LogManager.getLogger();
 
-    @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<SourceProvider, Source> REGISTRY = ComponentRegistry.of(
-            SourceProvider.class,
-            SourceProvider::of,
-            Source.class,
-            "source",
-            type -> ComponentWithClassName.getClassName(SourceType.class, type));
+    private static final ComponentRegistry<SourceProvider, Source> REGISTRY =
+            ComponentRegistry.of(SourceProvider.class, SourceProvider::of, Source.class, "source");
 
     @Override
     public Source create(String name, String type) throws FlumeException {

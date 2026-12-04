@@ -17,17 +17,17 @@
 package org.apache.flume.conf.channel;
 
 import java.util.Set;
+import org.apache.flume.channel.ChannelSelectorFactory;
 import org.apache.flume.conf.ComponentConfiguration;
-import org.apache.flume.conf.ConfigurationException;
 
 public class ChannelSelectorConfiguration extends ComponentConfiguration {
 
     protected Set<String> channelNames;
 
-    protected ChannelSelectorConfiguration(String componentName) {
+    public ChannelSelectorConfiguration(String componentName) {
         super(componentName);
         // unless it is set to some other type
-        this.setType(ChannelSelectorType.REPLICATING.toString());
+        this.setType(ChannelSelectorFactory.DEFAULT_TYPE);
         channelNames = null;
     }
 
@@ -37,48 +37,5 @@ public class ChannelSelectorConfiguration extends ComponentConfiguration {
 
     public void setChannels(Set<String> channelNames) {
         this.channelNames = channelNames;
-    }
-
-    public enum ChannelSelectorConfigurationType {
-        OTHER(null),
-        REPLICATING(null),
-        MULTIPLEXING(null),
-        LOAD_BALANCING(null);
-
-        private String selectorType;
-
-        private ChannelSelectorConfigurationType(String type) {
-            this.selectorType = type;
-        }
-
-        public String getChannelSelectorConfigurationType() {
-            return this.selectorType;
-        }
-
-        @SuppressWarnings("unchecked")
-        public ChannelSelectorConfiguration getConfiguration(String name) throws ConfigurationException {
-            if (this == OTHER) {
-                return new ChannelSelectorConfiguration(name);
-            }
-            Class<? extends ChannelSelectorConfiguration> clazz;
-            ChannelSelectorConfiguration instance = null;
-            try {
-                // Components where it is null, no configuration is necessary.
-                if (this.selectorType != null) {
-                    clazz = (Class<? extends ChannelSelectorConfiguration>) Class.forName(this.selectorType);
-                    instance = clazz.getConstructor(String.class).newInstance(name);
-                } else {
-                    return new ChannelSelectorConfiguration(name);
-                }
-            } catch (ClassNotFoundException e) {
-                // Could not find the configuration stub, do basic validation
-                instance = new ChannelSelectorConfiguration(name);
-                // Let the caller know that this was created because of this exception.
-                instance.setNotFoundConfigClass();
-            } catch (Exception e) {
-                throw new ConfigurationException("Configuration error!", e);
-            }
-            return instance;
-        }
     }
 }

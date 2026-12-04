@@ -97,20 +97,6 @@ public class TestComponentRegistry {
     }
 
     @Test
-    @SuppressWarnings("deprecation")
-    public void resolvesLegacyAlias() {
-        ComponentRegistry<FakeProvider, Runnable> legacy = ComponentRegistry.of(
-                FakeProvider.class,
-                FakeProvider::of,
-                Runnable.class,
-                "fake component",
-                type -> "legacy".equalsIgnoreCase(type) ? UnregisteredComponent.class.getName() : null);
-        assertEquals(UnregisteredComponent.class, legacy.create("Legacy").getClass());
-        // Registered names take precedence over legacy aliases
-        assertEquals(FakeComponent.class, legacy.create("one").getClass());
-    }
-
-    @Test
     public void supportsProvidersThatDoNotExtendComponentProvider() {
         ComponentRegistry<FakeProvider, Runnable> adapted = ComponentRegistry.of(
                 FakeProvider.class,

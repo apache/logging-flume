@@ -17,9 +17,11 @@
 package org.apache.flume.conf;
 
 import java.util.Locale;
+import java.util.function.Function;
+import org.apache.flume.FlumeException;
 import org.apache.flume.conf.ComponentConfiguration.ComponentType;
 import org.apache.flume.conf.channel.ChannelConfiguration.ChannelConfigurationType;
-import org.apache.flume.conf.channel.ChannelSelectorConfiguration.ChannelSelectorConfigurationType;
+import org.apache.flume.conf.channel.ChannelSelectorConfiguration;
 import org.apache.flume.conf.configfilter.ConfigFilterConfiguration.ConfigFilterConfigurationType;
 import org.apache.flume.conf.sink.SinkConfiguration.SinkConfigurationType;
 import org.apache.flume.conf.sink.SinkGroupConfiguration;
@@ -59,8 +61,7 @@ public class ComponentConfigurationFactory {
                         return SinkProcessorConfigurationType.valueOf(type.toUpperCase(Locale.ENGLISH))
                                 .getConfiguration(name);
                     case CHANNELSELECTOR:
-                        return ChannelSelectorConfigurationType.valueOf(type.toUpperCase(Locale.ENGLISH))
-                                .getConfiguration(name);
+                        return new ChannelSelectorConfiguration(name);
                     case SINKGROUP:
                         return new SinkGroupConfiguration(name);
                     default:
@@ -76,5 +77,34 @@ public class ComponentConfigurationFactory {
                         e);
             }
         }
+    }
+
+    /**
+     * Returns the configuration type that validates the configuration of a component.
+     *
+     * @param type the {@code type} property of the component: a provider name or a component class name.
+     * @param getProviderName returns the name of the provider selected by a type, or throws {@link FlumeException}.
+     * @param configurationTypes the configuration types of the component kind.
+     * @return the name of the configuration type, or {@code null} if the type does not select a provider
+     * associated with a configuration type, e.g. if it is a class name.
+     */
+    public static <E extends Enum<E>> String getConfigurationType(
+            String type, Function<String, String> getProviderName, Class<E> configurationTypes) {
+        if (type == null) {
+            return null;
+        }
+        String providerName;
+        try {
+            providerName = getProviderName.apply(type);
+        } catch (FlumeException e) {
+            return null;
+        }
+        String name = providerName.toUpperCase(Locale.ROOT);
+        for (E value : configurationTypes.getEnumConstants()) {
+            if (value.name().equals(name) && !"OTHER".equals(name)) {
+                return name;
+            }
+        }
+        return null;
     }
 }
