@@ -27,7 +27,7 @@ import org.junit.Test;
 public class TestStaticInterceptor {
     @Test
     public void testDefaultKeyValue() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.STATIC.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("static");
         builder.configure(new Context());
         Interceptor interceptor = builder.build();
 
@@ -43,7 +43,7 @@ public class TestStaticInterceptor {
 
     @Test
     public void testCustomKeyValue() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.STATIC.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("static");
         Context ctx = new Context();
         ctx.put(Constants.KEY, "myKey");
         ctx.put(Constants.VALUE, "myVal");
@@ -63,7 +63,7 @@ public class TestStaticInterceptor {
 
     @Test
     public void testReplace() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.STATIC.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("static");
         Context ctx = new Context();
         ctx.put(Constants.PRESERVE, "false");
         ctx.put(Constants.VALUE, "replacement value");
@@ -85,7 +85,7 @@ public class TestStaticInterceptor {
 
     @Test
     public void testPreserve() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.STATIC.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("static");
         Context ctx = new Context();
         ctx.put(Constants.PRESERVE, "true");
         ctx.put(Constants.VALUE, "replacement value");

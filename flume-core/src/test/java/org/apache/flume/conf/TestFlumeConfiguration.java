@@ -25,6 +25,7 @@ import static org.apache.flume.conf.FlumeConfigurationErrorType.PROPERTY_NAME_NU
 import static org.apache.flume.conf.FlumeConfigurationErrorType.PROPERTY_VALUE_NULL;
 import static org.junit.Assert.assertEquals;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
@@ -76,6 +77,54 @@ public class TestFlumeConfiguration {
         Assert.assertTrue(agentConfiguration.getChannelSet().contains("ch0"));
         Assert.assertTrue(agentConfiguration.getSinkSet().contains("sink0"));
         Assert.assertTrue(agentConfiguration.getConfigFilterSet().contains("f1"));
+    }
+
+    /**
+     * Components of other repositories must not be discarded, even if their type has no configuration class.
+     */
+    @Test
+    public void testComponentsWithoutConfigurationClass() {
+        Properties properties = new Properties();
+        properties.put("agent1.channels", "ch0");
+        properties.put("agent1.channels.ch0.type", "kafka");
+
+        properties.put("agent1.sources", "src0");
+        properties.put("agent1.sources.src0.type", "kafka");
+        properties.put("agent1.sources.src0.channels", "ch0");
+
+        properties.put("agent1.sinks", "sink0");
+        properties.put("agent1.sinks.sink0.type", "kafka");
+        properties.put("agent1.sinks.sink0.channel", "ch0");
+
+        FlumeConfiguration conf = new FlumeConfiguration(properties);
+        AgentConfiguration agentConfiguration = conf.getConfigurationFor("agent1");
+        Assert.assertEquals(Collections.singleton("ch0"), agentConfiguration.getChannelSet());
+        Assert.assertEquals(Collections.singleton("src0"), agentConfiguration.getSourceSet());
+        Assert.assertEquals(Collections.singleton("sink0"), agentConfiguration.getSinkSet());
+    }
+
+    /**
+     * Channel selectors without a configuration class must not invalidate their source.
+     */
+    @Test
+    public void testChannelSelectorWithoutConfigurationClass() {
+        Properties properties = new Properties();
+        properties.put("agent1.channels", "ch0");
+        properties.put("agent1.channels.ch0.type", "memory");
+
+        properties.put("agent1.sources", "src0");
+        properties.put("agent1.sources.src0.type", "seq");
+        properties.put("agent1.sources.src0.channels", "ch0");
+        properties.put("agent1.sources.src0.selector.type", "routable_proxy");
+
+        properties.put("agent1.sinks", "sink0");
+        properties.put("agent1.sinks.sink0.type", "null");
+        properties.put("agent1.sinks.sink0.channel", "ch0");
+
+        FlumeConfiguration conf = new FlumeConfiguration(properties);
+        AgentConfiguration agentConfiguration = conf.getConfigurationFor("agent1");
+        Assert.assertNotNull(agentConfiguration);
+        Assert.assertEquals(Collections.singleton("src0"), agentConfiguration.getSourceSet());
     }
 
     @Test

@@ -32,7 +32,7 @@ public class TestHostInterceptor {
      */
     @Test
     public void testBasic() throws Exception {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.HOST.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("host");
         Interceptor interceptor = builder.build();
 
         Event eventBeforeIntercept = EventBuilder.withBody("test event", Charsets.UTF_8);
@@ -46,7 +46,7 @@ public class TestHostInterceptor {
 
     @Test
     public void testCustomHeader() throws Exception {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.HOST.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("host");
         Context ctx = new Context();
         ctx.put("preserveExisting", "false");
         ctx.put("hostHeader", "hostname");
@@ -71,7 +71,7 @@ public class TestHostInterceptor {
         Context ctx = new Context();
         ctx.put("preserveExisting", "true");
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.HOST.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("host");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 
@@ -96,7 +96,7 @@ public class TestHostInterceptor {
         Context ctx = new Context();
         ctx.put("preserveExisting", "false"); // default behavior
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.HOST.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("host");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 
@@ -121,7 +121,7 @@ public class TestHostInterceptor {
         Context ctx = new Context();
         ctx.put("useIP", "true"); // default behavior
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.HOST.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("host");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 
@@ -146,7 +146,7 @@ public class TestHostInterceptor {
         Context ctx = new Context();
         ctx.put("useIP", "false");
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.HOST.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("host");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 

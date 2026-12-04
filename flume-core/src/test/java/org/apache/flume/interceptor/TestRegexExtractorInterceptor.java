@@ -36,7 +36,7 @@ public class TestRegexExtractorInterceptor {
 
     @Before
     public void init() throws Exception {
-        fixtureBuilder = InterceptorBuilderFactory.newInstance(InterceptorType.REGEX_EXTRACTOR.toString());
+        fixtureBuilder = InterceptorBuilderFactory.newInstance("regex_extractor");
     }
 
     @Test

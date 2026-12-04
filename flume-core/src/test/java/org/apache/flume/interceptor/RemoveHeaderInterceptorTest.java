@@ -240,8 +240,7 @@ public class RemoveHeaderInterceptorTest {
         }
 
         public Interceptor build() throws InstantiationException, IllegalAccessException, ClassNotFoundException {
-            Interceptor.Builder builder =
-                    InterceptorBuilderFactory.newInstance(InterceptorType.REMOVE_HEADER.toString());
+            Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("remove_header");
             builder.configure(new Context(contextMap));
             return builder.build();
         }
