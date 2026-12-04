@@ -20,13 +20,14 @@ import java.util.Set;
 import org.apache.flume.Context;
 import org.apache.flume.conf.ComponentConfiguration;
 import org.apache.flume.conf.ConfigurationException;
+import org.apache.flume.sink.SinkProcessorFactory;
 
 public class SinkProcessorConfiguration extends ComponentConfiguration {
     protected Set<String> sinks;
 
     protected SinkProcessorConfiguration(String componentName) {
         super(componentName);
-        setType("default");
+        setType(SinkProcessorFactory.DEFAULT_TYPE);
     }
 
     public void configure(Context context) throws ConfigurationException {}

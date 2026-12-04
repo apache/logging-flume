@@ -41,7 +41,10 @@ public class SinkProcessorFactory {
 
     private static final String TYPE = "type";
 
-    private static final String DEFAULT_TYPE = "default";
+    /**
+     * The type of the sink processor used when none is configured.
+     */
+    public static final String DEFAULT_TYPE = "default";
 
     private static final ComponentRegistry<SinkProcessorProvider, SinkProcessor> REGISTRY = ComponentRegistry.of(
             SinkProcessorProvider.class, SinkProcessorProvider::of, SinkProcessor.class, "sink processor");
