@@ -23,9 +23,6 @@ on:
       - "main"
       - "release/*"
   pull_request:
-  # Dependabot PRs are auto-merged with `GITHUB_TOKEN`, so their merge commits trigger no `push` run.
-  # Manual runs let us deploy a snapshot when needed.
-  workflow_dispatch:
 
 # Disable all permissions by defaults:
 # Permissions are enabled on a per-job basis.
@@ -44,6 +41,7 @@ jobs:
     with:
       java-version: 17
       site-enabled: true
+      # Reproducibility is checked by the `verify-reproducibility-*` jobs
       reproducibility-check-enabled: false
 
   # Collects the results of the `build` matrix into a single check.
