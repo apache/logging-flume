@@ -17,7 +17,7 @@
 
 = Testing
 
-The Apache Flume project uses https://travis-ci.com/github/apache/flume[TravisCI] to test the build of [.title-ref]#trunk# branch
+The Apache Flume project uses GitHub workflows to test the build of [.title-ref]#trunk# branch
 and all Pull Requests at GitHub.
 
-The build and tests are executed on AMD64 and ARM64 CPU architectures.
+The build and tests are executed on Linux, Windows, and MacOS.
