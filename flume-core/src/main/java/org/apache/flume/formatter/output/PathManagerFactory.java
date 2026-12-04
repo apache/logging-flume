@@ -33,11 +33,11 @@ import org.apache.flume.spi.PathManagerProvider;
         cardinality = Cardinality.MULTIPLE)
 public class PathManagerFactory {
 
-    private static final ComponentRegistry<PathManager.Builder> REGISTRY =
-            new ComponentRegistry<>(PathManagerProvider.class, PathManager.Builder.class, "path manager");
+    private static final ComponentRegistry<PathManagerProvider, PathManager.Builder> REGISTRY = ComponentRegistry.of(
+            PathManagerProvider.class, PathManagerProvider::of, PathManager.Builder.class, "path manager");
 
     public static PathManager getInstance(String managerType, Context context) {
         Preconditions.checkNotNull(managerType, "path manager type must not be null");
-        return REGISTRY.newInstance(managerType).build(context);
+        return REGISTRY.create(managerType).build(context);
     }
 }

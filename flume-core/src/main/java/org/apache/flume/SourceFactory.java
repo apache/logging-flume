@@ -16,9 +16,17 @@
  */
 package org.apache.flume;
 
+import org.apache.flume.spi.SourceProvider;
+
 public interface SourceFactory {
 
     Source create(String sourceName, String type) throws FlumeException;
 
-    Class<? extends Source> getClass(String type) throws FlumeException;
+    /**
+     * Returns the provider selected by a type.
+     *
+     * @param type a provider name or the fully qualified name of a source class.
+     * @throws FlumeException if the type is unknown.
+     */
+    SourceProvider getProvider(String type) throws FlumeException;
 }

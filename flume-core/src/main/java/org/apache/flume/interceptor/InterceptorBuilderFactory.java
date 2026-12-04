@@ -32,8 +32,8 @@ import org.apache.flume.spi.InterceptorProvider;
         cardinality = Cardinality.MULTIPLE)
 public class InterceptorBuilderFactory {
 
-    private static final ComponentRegistry<Builder> REGISTRY =
-            new ComponentRegistry<>(InterceptorProvider.class, Builder.class, "interceptor");
+    private static final ComponentRegistry<InterceptorProvider, Builder> REGISTRY =
+            ComponentRegistry.of(InterceptorProvider.class, InterceptorProvider::of, Builder.class, "interceptor");
 
     /**
      * Instantiate specified class, either alias or fully-qualified class name.
@@ -42,6 +42,6 @@ public class InterceptorBuilderFactory {
      */
     public static Builder newInstance(String name)
             throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        return REGISTRY.newInstance(name);
+        return REGISTRY.create(name);
     }
 }

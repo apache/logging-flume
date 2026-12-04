@@ -293,7 +293,7 @@ public class RollingFileSink extends AbstractSink implements Configurable, Batch
     public static final class Provider extends AbstractComponentProvider<Sink> implements SinkProvider {
 
         public Provider() {
-            super("file_roll", RollingFileSink.class);
+            super("file_roll", RollingFileSink::new);
         }
     }
 }

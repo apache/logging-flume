@@ -30,7 +30,7 @@ public class TestExternalProcessConfigFilterProvider {
     public void registersProviders() {
         Map<String, Class<?>> providers = new HashMap<>();
         for (ConfigFilterProvider provider : ServiceLoader.load(ConfigFilterProvider.class)) {
-            providers.put(provider.getName(), provider.getComponentClass());
+            providers.put(provider.getName(), provider.create().getClass());
         }
         assertEquals(ExternalProcessConfigFilter.class, providers.get("external"));
     }

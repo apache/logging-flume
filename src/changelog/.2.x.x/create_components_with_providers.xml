@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns="https://logging.apache.org/xml/ns"
+       xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
+       type="changed">
+  <description format="asciidoc">Component providers create the components themselves, instead of returning their class: `ComponentProvider.getComponentClass()` and `ConfigFilterProvider.getComponentClass()` are replaced by `create()`, so that registered components are created without reflection. `ComponentRegistry.getProvider()` and the `getProvider()` methods of the source, sink, channel and configuration filter factories replace the `getClass()` methods. Only the fully qualified class names used as `type` are still instantiated through reflection.</description>
+</entry>

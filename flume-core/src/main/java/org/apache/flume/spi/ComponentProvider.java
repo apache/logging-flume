@@ -21,7 +21,7 @@ package org.apache.flume.spi;
  *
  * <p>Providers are discovered with {@link java.util.ServiceLoader}
  * through the sub-interface of their component kind, such as {@link SourceProvider}.
- * For components built through a builder, such as interceptors, the component class is the builder class.
+ * For components built through a builder, such as interceptors, the component is the builder.
  */
 public interface ComponentProvider<T> {
 
@@ -33,7 +33,9 @@ public interface ComponentProvider<T> {
     String getName();
 
     /**
-     * Returns the component class, which must have a public no-argument constructor.
+     * Creates a new, unconfigured component.
+     *
+     * <p>Each call must return a new instance.
      */
-    Class<? extends T> getComponentClass();
+    T create();
 }

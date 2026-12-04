@@ -124,7 +124,7 @@ public class TimestampInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("timestamp", TimestampInterceptor.Builder.class);
+            super("timestamp", TimestampInterceptor.Builder::new);
         }
     }
 }

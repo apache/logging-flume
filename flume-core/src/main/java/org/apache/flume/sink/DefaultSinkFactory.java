@@ -36,22 +36,26 @@ public class DefaultSinkFactory implements SinkFactory {
     private static final Logger logger = LogManager.getLogger();
 
     @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<Sink> REGISTRY = new ComponentRegistry<>(
-            SinkProvider.class, Sink.class, "sink", type -> ComponentWithClassName.getClassName(SinkType.class, type));
+    private static final ComponentRegistry<SinkProvider, Sink> REGISTRY = ComponentRegistry.of(
+            SinkProvider.class,
+            SinkProvider::of,
+            Sink.class,
+            "sink",
+            type -> ComponentWithClassName.getClassName(SinkType.class, type));
 
     @Override
     public Sink create(String name, String type) throws FlumeException {
         Preconditions.checkNotNull(name, "name");
         Preconditions.checkNotNull(type, "type");
         logger.info("Creating instance of sink {}, type {}", name, type);
-        Sink sink = REGISTRY.newInstance(type);
+        Sink sink = REGISTRY.create(type);
         sink.setName(name);
         return sink;
     }
 
     @Override
-    public Class<? extends Sink> getClass(String type) throws FlumeException {
+    public SinkProvider getProvider(String type) throws FlumeException {
         Preconditions.checkNotNull(type, "type");
-        return REGISTRY.getComponentClass(type);
+        return REGISTRY.getProvider(type);
     }
 }

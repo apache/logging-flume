@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.serialization.EventSerializer;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.serialization.EventSerializer;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.EventSerializerProvider}.
  */
-public interface EventSerializerProvider extends ComponentProvider<EventSerializer.Builder> {}
+public interface EventSerializerProvider extends ComponentProvider<EventSerializer.Builder> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static EventSerializerProvider of(String name, Supplier<? extends EventSerializer.Builder> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new EventSerializerProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public EventSerializer.Builder create() {
+                return factory.get();
+            }
+        };
+    }
+}

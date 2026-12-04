@@ -37,15 +37,17 @@ import org.apache.flume.spi.EventSerializerProvider;
 public class EventSerializerFactory {
 
     @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<EventSerializer.Builder> REGISTRY = new ComponentRegistry<>(
-            EventSerializerProvider.class,
-            EventSerializer.Builder.class,
-            "event serializer",
-            EventSerializerFactory::getLegacyClassName);
+    private static final ComponentRegistry<EventSerializerProvider, EventSerializer.Builder> REGISTRY =
+            ComponentRegistry.of(
+                    EventSerializerProvider.class,
+                    EventSerializerProvider::of,
+                    EventSerializer.Builder.class,
+                    "event serializer",
+                    EventSerializerFactory::getLegacyClassName);
 
     public static EventSerializer getInstance(String serializerType, Context context, OutputStream out) {
         Preconditions.checkNotNull(serializerType, "serializer type must not be null");
-        return REGISTRY.newInstance(serializerType).build(context, out);
+        return REGISTRY.create(serializerType).build(context, out);
     }
 
     private static String getLegacyClassName(String type) {

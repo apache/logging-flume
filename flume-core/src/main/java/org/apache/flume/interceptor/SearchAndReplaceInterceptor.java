@@ -128,7 +128,7 @@ public class SearchAndReplaceInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("search_replace", SearchAndReplaceInterceptor.Builder.class);
+            super("search_replace", SearchAndReplaceInterceptor.Builder::new);
         }
     }
 }

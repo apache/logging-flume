@@ -169,7 +169,7 @@ public class NetcatUdpSource extends AbstractSource implements EventDrivenSource
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("netcatudp", NetcatUdpSource.class);
+            super("netcatudp", NetcatUdpSource::new);
         }
     }
 }

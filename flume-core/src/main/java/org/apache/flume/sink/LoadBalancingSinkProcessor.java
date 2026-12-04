@@ -281,7 +281,7 @@ public class LoadBalancingSinkProcessor extends AbstractSinkProcessor {
             implements SinkProcessorProvider {
 
         public Provider() {
-            super("load_balance", LoadBalancingSinkProcessor.class);
+            super("load_balance", LoadBalancingSinkProcessor::new);
         }
     }
 }

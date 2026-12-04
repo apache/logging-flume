@@ -36,8 +36,9 @@ public class DefaultSourceFactory implements SourceFactory {
     private static final Logger logger = LogManager.getLogger();
 
     @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<Source> REGISTRY = new ComponentRegistry<>(
+    private static final ComponentRegistry<SourceProvider, Source> REGISTRY = ComponentRegistry.of(
             SourceProvider.class,
+            SourceProvider::of,
             Source.class,
             "source",
             type -> ComponentWithClassName.getClassName(SourceType.class, type));
@@ -47,14 +48,14 @@ public class DefaultSourceFactory implements SourceFactory {
         Preconditions.checkNotNull(name, "name");
         Preconditions.checkNotNull(type, "type");
         logger.info("Creating instance of source {}, type {}", name, type);
-        Source source = REGISTRY.newInstance(type);
+        Source source = REGISTRY.create(type);
         source.setName(name);
         return source;
     }
 
     @Override
-    public Class<? extends Source> getClass(String type) throws FlumeException {
+    public SourceProvider getProvider(String type) throws FlumeException {
         Preconditions.checkNotNull(type, "type");
-        return REGISTRY.getComponentClass(type);
+        return REGISTRY.getProvider(type);
     }
 }

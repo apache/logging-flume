@@ -16,6 +16,7 @@
  */
 package org.apache.flume.spi;
 
+import java.lang.reflect.Constructor;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -25,77 +26,89 @@ import java.util.Objects;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.apache.flume.FlumeException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * Resolves the {@code type} configuration property of one component kind to a component class.
+ * Resolves the {@code type} configuration property of one component kind to a component provider.
  *
  * <p>A type is either the name of a provider registered through {@link ServiceLoader},
  * compared case-insensitively,
- * or the fully qualified name of the component class.
+ * or the fully qualified name of a component class with a public no-argument constructor.
+ * Only the latter are created through reflection.
+ *
+ * @param <P> the service interface of the component kind, such as {@link SourceProvider}.
+ * @param <T> the class all components of this kind extend.
  */
-public final class ComponentRegistry<T> {
+public final class ComponentRegistry<P, T> {
 
     private static final Logger LOGGER = LogManager.getLogger();
 
-    private final Class<?> providerType;
-    private final Function<Object, String> nameOf;
-    private final Function<Object, ? extends Class<? extends T>> componentClassOf;
+    private final Class<P> providerType;
+    private final Function<? super P, String> nameOf;
+    private final Function<? super P, ? extends T> factory;
+    private final BiFunction<String, Supplier<T>, ? extends P> providerOf;
     private final Class<T> componentType;
     private final String kind;
     private final Function<String, String> legacyAliases;
 
-    private volatile Providers<T> providers;
+    private volatile Providers<P> providers;
 
-    /**
-     * @param providerType the service interface of this component kind, such as {@link SourceProvider}.
-     * @param componentType the class all components of this kind extend.
-     * @param kind a human-readable name of the component kind, used in error messages.
-     */
-    public ComponentRegistry(Class<? extends ComponentProvider<T>> providerType, Class<T> componentType, String kind) {
-        this(providerType, componentType, kind, type -> null);
-    }
-
-    /**
-     * Creates a registry that also accepts the aliases of a legacy type enum.
-     *
-     * @param legacyAliases maps a type to a class name, or {@code null} if the type is not a legacy alias.
-     * @deprecated Legacy aliases will be removed together with the type enums.
-     */
-    @Deprecated
-    public ComponentRegistry(
-            Class<? extends ComponentProvider<T>> providerType,
-            Class<T> componentType,
-            String kind,
-            Function<String, String> legacyAliases) {
-        this(
-                providerType,
-                provider -> provider.getName(),
-                provider -> provider.getComponentClass(),
-                componentType,
-                kind,
-                legacyAliases);
-    }
-
-    @SuppressWarnings("unchecked")
-    private <P> ComponentRegistry(
-            Class<P> providerType,
-            Function<? super P, String> nameOf,
-            Function<? super P, ? extends Class<? extends T>> componentClassOf,
-            Class<T> componentType,
-            String kind,
-            Function<String, String> legacyAliases) {
+    private ComponentRegistry(
+            final Class<P> providerType,
+            final Function<? super P, String> nameOf,
+            final Function<? super P, ? extends T> factory,
+            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
+            final Class<T> componentType,
+            final String kind,
+            final Function<String, String> legacyAliases) {
         this.providerType = Objects.requireNonNull(providerType, "providerType");
-        // Only applied to instances of `providerType`
-        this.nameOf = (Function<Object, String>) Objects.requireNonNull(nameOf, "nameOf");
-        this.componentClassOf = (Function<Object, ? extends Class<? extends T>>)
-                Objects.requireNonNull(componentClassOf, "componentClassOf");
+        this.nameOf = Objects.requireNonNull(nameOf, "nameOf");
+        this.factory = Objects.requireNonNull(factory, "factory");
+        this.providerOf = Objects.requireNonNull(providerOf, "providerOf");
         this.componentType = Objects.requireNonNull(componentType, "componentType");
         this.kind = Objects.requireNonNull(kind, "kind");
         this.legacyAliases = Objects.requireNonNull(legacyAliases, "legacyAliases");
+    }
+
+    /**
+     * Creates a registry for a provider interface that extends {@link ComponentProvider}.
+     *
+     * @param providerType the service interface of this component kind, such as {@link SourceProvider}.
+     * @param providerOf creates a provider from a name and a component factory, such as {@link SourceProvider#of}.
+     * @param componentType the class all components of this kind extend.
+     * @param kind a human-readable name of the component kind, used in error messages.
+     */
+    public static <P extends ComponentProvider<T>, T> ComponentRegistry<P, T> of(
+            final Class<P> providerType,
+            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
+            final Class<T> componentType,
+            final String kind) {
+        return new ComponentRegistry<>(
+                providerType, P::getName, P::create, providerOf, componentType, kind, type -> null);
+    }
+
+    /**
+     * Creates a registry for a provider interface that extends {@link ComponentProvider},
+     * which also accepts the aliases of a legacy type enum.
+     *
+     * @param legacyAliases maps a type to a class name, or {@code null} if the type is not a legacy alias.
+     * @deprecated Legacy aliases will be removed together with the type enums.
+     * @see #of(Class, BiFunction, Class, String)
+     */
+    @Deprecated
+    public static <P extends ComponentProvider<T>, T> ComponentRegistry<P, T> of(
+            final Class<P> providerType,
+            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
+            final Class<T> componentType,
+            final String kind,
+            final Function<String, String> legacyAliases) {
+        return new ComponentRegistry<>(
+                providerType, P::getName, P::create, providerOf, componentType, kind, legacyAliases);
     }
 
     /**
@@ -106,17 +119,19 @@ public final class ComponentRegistry<T> {
      *
      * @param providerType the service interface of this component kind.
      * @param nameOf returns the name of a provider.
-     * @param componentClassOf returns the component class of a provider.
+     * @param factory creates a new component with a provider.
+     * @param providerOf creates a provider from a name and a component factory.
      * @param componentType the class all components of this kind extend.
      * @param kind a human-readable name of the component kind, used in error messages.
      */
-    public static <P, T> ComponentRegistry<T> of(
-            Class<P> providerType,
-            Function<? super P, String> nameOf,
-            Function<? super P, ? extends Class<? extends T>> componentClassOf,
-            Class<T> componentType,
-            String kind) {
-        return new ComponentRegistry<>(providerType, nameOf, componentClassOf, componentType, kind, type -> null);
+    public static <P, T> ComponentRegistry<P, T> of(
+            final Class<P> providerType,
+            final Function<? super P, String> nameOf,
+            final Function<? super P, ? extends T> factory,
+            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
+            final Class<T> componentType,
+            final String kind) {
+        return new ComponentRegistry<>(providerType, nameOf, factory, providerOf, componentType, kind, type -> null);
     }
 
     /**
@@ -125,70 +140,94 @@ public final class ComponentRegistry<T> {
      *
      * @param legacyAliases maps a type to a class name, or {@code null} if the type is not a legacy alias.
      * @deprecated Legacy aliases will be removed together with the type enums.
-     * @see #of(Class, Function, Function, Class, String)
+     * @see #of(Class, Function, Function, BiFunction, Class, String)
      */
     @Deprecated
-    public static <P, T> ComponentRegistry<T> of(
-            Class<P> providerType,
-            Function<? super P, String> nameOf,
-            Function<? super P, ? extends Class<? extends T>> componentClassOf,
-            Class<T> componentType,
-            String kind,
-            Function<String, String> legacyAliases) {
-        return new ComponentRegistry<>(providerType, nameOf, componentClassOf, componentType, kind, legacyAliases);
+    public static <P, T> ComponentRegistry<P, T> of(
+            final Class<P> providerType,
+            final Function<? super P, String> nameOf,
+            final Function<? super P, ? extends T> factory,
+            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
+            final Class<T> componentType,
+            final String kind,
+            final Function<String, String> legacyAliases) {
+        return new ComponentRegistry<>(providerType, nameOf, factory, providerOf, componentType, kind, legacyAliases);
     }
 
     /**
-     * Returns the component class selected by a type.
+     * Returns the provider selected by a type.
      *
-     * @throws FlumeException if the type is unknown or does not select a component of this kind.
+     * <p>If the type is not the name of a registered provider, it must be the fully qualified name of a component
+     * class: the returned provider is named after the class and creates components through its public
+     * no-argument constructor.
+     *
+     * @throws FlumeException if the type is unknown, ambiguous or does not select a component of this kind.
      */
-    public Class<? extends T> getComponentClass(String type) throws FlumeException {
+    public P getProvider(final String type) throws FlumeException {
         Objects.requireNonNull(type, "type");
-        Providers<T> current = getProviders();
-        String name = type.toLowerCase(Locale.ROOT);
-        String conflict = current.conflicts.get(name);
+        final Providers<P> current = getProviders();
+        final String name = type.toLowerCase(Locale.ROOT);
+        final String conflict = current.conflicts.get(name);
         if (conflict != null) {
             throw new FlumeException(conflict);
         }
-        Class<? extends T> registered = current.classes.get(name);
+        final P registered = current.byName.get(name);
         if (registered != null) {
             return registered;
         }
-        String legacyClassName = legacyAliases.apply(type);
-        String className = legacyClassName != null ? legacyClassName : type;
-        Class<?> clazz;
+        final String legacyClassName = legacyAliases.apply(type);
+        final String className = legacyClassName != null ? legacyClassName : type;
+        final Class<?> clazz;
         try {
             clazz = Class.forName(className, true, ComponentRegistry.class.getClassLoader());
-        } catch (ClassNotFoundException | LinkageError e) {
+        } catch (final ClassNotFoundException | LinkageError e) {
             throw new FlumeException(
                     "Unknown " + kind + " type " + type + ": add the artifact that provides it, or use one of "
-                            + current.classes.keySet(),
+                            + current.byName.keySet(),
                     e);
         }
         if (!componentType.isAssignableFrom(clazz)) {
             throw new FlumeException("The " + kind + " type " + type + " selects " + clazz.getName()
                     + ", which does not implement " + componentType.getName());
         }
-        return clazz.asSubclass(componentType);
+        return providerOf.apply(clazz.getName(), constructorOf(clazz.asSubclass(componentType)));
     }
 
     /**
-     * Creates a new component of the given type, with its no-argument constructor.
+     * Creates a new component of the given type.
      *
-     * @throws FlumeException if the type is unknown or the component cannot be instantiated.
+     * @throws FlumeException if the type is unknown or the component cannot be created.
      */
-    public T newInstance(String type) throws FlumeException {
-        Class<? extends T> clazz = getComponentClass(type);
+    public T create(final String type) throws FlumeException {
+        final P provider = getProvider(type);
+        final T component;
         try {
-            return clazz.getConstructor().newInstance();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            throw new FlumeException("Unable to create " + kind + " of type " + type + ", class " + clazz.getName(), e);
+            component = factory.apply(provider);
+        } catch (final FlumeException e) {
+            throw e;
+        } catch (final RuntimeException | LinkageError e) {
+            throw new FlumeException("Unable to create " + kind + " of type " + type, e);
         }
+        if (component == null) {
+            throw new FlumeException(
+                    "The " + kind + " provider " + provider.getClass().getName() + " returned null");
+        }
+        return component;
     }
 
-    private Providers<T> getProviders() {
-        Providers<T> current = providers;
+    private Supplier<T> constructorOf(final Class<? extends T> componentClass) {
+        return () -> {
+            try {
+                final Constructor<? extends T> constructor = componentClass.getConstructor();
+                return constructor.newInstance();
+            } catch (final ReflectiveOperationException | RuntimeException e) {
+                throw new FlumeException("Unable to create " + kind + " of class " + componentClass.getName(), e);
+            }
+        };
+    }
+
+    private Providers<P> getProviders() {
+        Providers<P> current = providers;
         if (current == null) {
             current = loadProviders();
             providers = current;
@@ -196,57 +235,37 @@ public final class ComponentRegistry<T> {
         return current;
     }
 
-    private Providers<T> loadProviders() {
-        Map<String, Class<? extends T>> classes = new TreeMap<>();
-        Map<String, Object> owners = new HashMap<>();
-        Map<String, String> conflicts = new HashMap<>();
-        Iterator<?> iterator = ServiceLoader.load(providerType, ComponentRegistry.class.getClassLoader())
+    private Providers<P> loadProviders() {
+        final Map<String, P> byName = new TreeMap<>();
+        final Map<String, String> conflicts = new HashMap<>();
+        final Iterator<P> iterator = ServiceLoader.load(providerType, ComponentRegistry.class.getClassLoader())
                 .iterator();
         while (true) {
-            Object provider;
-            String name;
-            Class<? extends T> clazz;
+            final P provider;
+            final String name;
             try {
                 if (!iterator.hasNext()) {
                     break;
                 }
                 provider = iterator.next();
                 name = nameOf.apply(provider).toLowerCase(Locale.ROOT);
-                clazz = componentClassOf.apply(provider);
-            } catch (ServiceConfigurationError | LinkageError e) {
+            } catch (final ServiceConfigurationError | LinkageError e) {
                 // A broken provider must not prevent the other ones from loading
                 LOGGER.warn("Skipping a {} provider that failed to load.", kind, e);
                 continue;
             }
-            Object previous = owners.putIfAbsent(name, provider);
-            if (previous == null) {
-                classes.put(name, clazz);
-            } else {
+            final P previous = byName.putIfAbsent(name, provider);
+            if (previous != null) {
                 // Fail only when the ambiguous type is used
-                LOGGER.error(
-                        "The {} type {} is provided by both {} and {}.",
-                        kind,
-                        name,
-                        previous.getClass().getName(),
-                        provider.getClass().getName());
-                conflicts.put(
-                        name,
-                        "The " + kind + " type " + name + " is provided by both "
-                                + previous.getClass().getName() + " and "
-                                + provider.getClass().getName());
+                final String message = "The " + kind + " type " + name + " is provided by both "
+                        + previous.getClass().getName() + " and "
+                        + provider.getClass().getName();
+                LOGGER.error(message);
+                conflicts.put(name, message);
             }
         }
-        return new Providers<>(Collections.unmodifiableMap(classes), Collections.unmodifiableMap(conflicts));
+        return new Providers<>(Collections.unmodifiableMap(byName), Collections.unmodifiableMap(conflicts));
     }
 
-    private static final class Providers<T> {
-
-        private final Map<String, Class<? extends T>> classes;
-        private final Map<String, String> conflicts;
-
-        private Providers(Map<String, Class<? extends T>> classes, Map<String, String> conflicts) {
-            this.classes = classes;
-            this.conflicts = conflicts;
-        }
-    }
+    private record Providers<P>(Map<String, P> byName, Map<String, String> conflicts) {}
 }

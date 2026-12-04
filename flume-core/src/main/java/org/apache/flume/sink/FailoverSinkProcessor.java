@@ -230,7 +230,7 @@ public class FailoverSinkProcessor extends AbstractSinkProcessor {
             implements SinkProcessorProvider {
 
         public Provider() {
-            super("failover", FailoverSinkProcessor.class);
+            super("failover", FailoverSinkProcessor::new);
         }
     }
 }

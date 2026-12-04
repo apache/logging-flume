@@ -39,8 +39,9 @@ import org.apache.flume.spi.ComponentRegistry;
 public class ChannelSelectorFactory {
 
     @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<ChannelSelector> REGISTRY = new ComponentRegistry<>(
+    private static final ComponentRegistry<ChannelSelectorProvider, ChannelSelector> REGISTRY = ComponentRegistry.of(
             ChannelSelectorProvider.class,
+            ChannelSelectorProvider::of,
             ChannelSelector.class,
             "channel selector",
             type -> ComponentWithClassName.getClassName(ChannelSelectorType.class, type));
@@ -73,6 +74,6 @@ public class ChannelSelectorFactory {
         if (type == null || type.trim().length() == 0) {
             return new ReplicatingChannelSelector();
         }
-        return REGISTRY.newInstance(type);
+        return REGISTRY.create(type);
     }
 }
