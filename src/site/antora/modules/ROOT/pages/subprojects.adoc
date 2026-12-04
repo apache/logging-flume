@@ -20,6 +20,8 @@
 Apache Flume has companion projects that provide extra functionality such as Channels, Sources, and Sinks as well as
 ways to integrate with third party functionality.
 
+* link:/flume/2.x/http/index.html[Flume HTTP] - the HTTP Source and the HTTP Sink.
+* link:/flume/2.x/jdbc/index.html[Flume JDBC] - the JDBC Channel.
 * link:/flume/2.x/jms/index.html[Flume JMS] - the JMS Source, which reads messages from a JMS queue or topic.
 * link:/flume/2.x/kafka/index.html[Flume Kafka] - the Kafka Source, Sink and Channel.
 * link:/flume/2.x/mongodb/index.html[Flume MongoDB] - the MongoDB Sink.
