@@ -186,7 +186,7 @@ public class RemoveHeaderInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("remove_header", RemoveHeaderInterceptor.Builder.class);
+            super("remove_header", RemoveHeaderInterceptor.Builder::new);
         }
     }
 }

@@ -158,7 +158,7 @@ public class NullSink extends AbstractSink implements Configurable, BatchSizeSup
     public static final class Provider extends AbstractComponentProvider<Sink> implements SinkProvider {
 
         public Provider() {
-            super("null", NullSink.class);
+            super("null", NullSink::new);
         }
     }
 }

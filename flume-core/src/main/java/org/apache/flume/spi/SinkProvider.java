@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.Sink;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.Sink;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.SinkProvider}.
  */
-public interface SinkProvider extends ComponentProvider<Sink> {}
+public interface SinkProvider extends ComponentProvider<Sink> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static SinkProvider of(String name, Supplier<? extends Sink> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new SinkProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public Sink create() {
+                return factory.get();
+            }
+        };
+    }
+}

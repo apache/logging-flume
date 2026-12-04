@@ -180,7 +180,7 @@ public class SyslogUDPSource extends AbstractSource implements EventDrivenSource
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("syslogudp", SyslogUDPSource.class);
+            super("syslogudp", SyslogUDPSource::new);
         }
     }
 }

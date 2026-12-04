@@ -102,7 +102,7 @@ public class TestCoreComponentProviders {
             assertEquals(
                     name,
                     legacyClassName.apply(name.toUpperCase(Locale.ROOT)),
-                    provider.getComponentClass().getName());
+                    provider.create().getClass().getName());
             count++;
         }
         assertEquals(providerType.getSimpleName(), expectedCount, count);

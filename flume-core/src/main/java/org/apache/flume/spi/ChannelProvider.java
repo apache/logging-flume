@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.Channel;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.Channel;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.ChannelProvider}.
  */
-public interface ChannelProvider extends ComponentProvider<Channel> {}
+public interface ChannelProvider extends ComponentProvider<Channel> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static ChannelProvider of(String name, Supplier<? extends Channel> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new ChannelProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public Channel create() {
+                return factory.get();
+            }
+        };
+    }
+}

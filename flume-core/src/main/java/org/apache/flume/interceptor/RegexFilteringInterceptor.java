@@ -176,7 +176,7 @@ public class RegexFilteringInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("regex_filter", RegexFilteringInterceptor.Builder.class);
+            super("regex_filter", RegexFilteringInterceptor.Builder::new);
         }
     }
 }

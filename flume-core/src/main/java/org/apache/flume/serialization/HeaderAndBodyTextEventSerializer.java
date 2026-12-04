@@ -94,7 +94,7 @@ public class HeaderAndBodyTextEventSerializer implements EventSerializer {
             implements EventSerializerProvider {
 
         public Provider() {
-            super("header_and_text", HeaderAndBodyTextEventSerializer.Builder.class);
+            super("header_and_text", HeaderAndBodyTextEventSerializer.Builder::new);
         }
     }
 }

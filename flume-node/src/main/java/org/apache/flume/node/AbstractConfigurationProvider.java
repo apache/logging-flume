@@ -17,8 +17,6 @@
 package org.apache.flume.node;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ArrayListMultimap;
-import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.ArrayList;
@@ -28,6 +26,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
@@ -64,6 +63,7 @@ import org.apache.flume.sink.DefaultSinkFactory;
 import org.apache.flume.sink.DefaultSinkProcessor;
 import org.apache.flume.sink.SinkGroup;
 import org.apache.flume.source.DefaultSourceFactory;
+import org.apache.flume.spi.ChannelProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -77,7 +77,10 @@ public abstract class AbstractConfigurationProvider implements ConfigurationProv
     private final SinkFactory sinkFactory;
     private final ChannelFactory channelFactory;
 
-    private final Map<Class<? extends Channel>, Map<String, Channel>> channelCache;
+    /**
+     * Channels that can be reused across reconfigurations, by channel name.
+     */
+    private final Map<String, CachedChannel> channelCache;
 
     public AbstractConfigurationProvider(String agentName) {
         super();
@@ -86,7 +89,7 @@ public abstract class AbstractConfigurationProvider implements ConfigurationProv
         this.sinkFactory = new DefaultSinkFactory();
         this.channelFactory = new DefaultChannelFactory();
 
-        channelCache = new HashMap<Class<? extends Channel>, Map<String, Channel>>();
+        channelCache = new HashMap<>();
     }
 
     protected abstract FlumeConfiguration getFlumeConfiguration();
@@ -110,10 +113,7 @@ public abstract class AbstractConfigurationProvider implements ConfigurationProv
                         logger.warn(String.format(
                                 "Channel %s has no components connected" + " and has been removed.", channelName));
                         channelComponentMap.remove(channelName);
-                        Map<String, Channel> nameChannelMap = channelCache.get(channelComponent.channel.getClass());
-                        if (nameChannelMap != null) {
-                            nameChannelMap.remove(channelName);
-                        }
+                        channelCache.remove(channelName);
                     } else {
                         logger.info(String.format(
                                 "Channel %s connected to %s", channelName, channelComponent.components.toString()));
@@ -155,13 +155,8 @@ public abstract class AbstractConfigurationProvider implements ConfigurationProv
          * and add it back. Without this, channels like memory channel would cause
          * the first instances data to show up in the seconds.
          */
-        ListMultimap<Class<? extends Channel>, String> channelsNotReused = ArrayListMultimap.create();
         // assume all channels will not be re-used
-        for (Map.Entry<Class<? extends Channel>, Map<String, Channel>> entry : channelCache.entrySet()) {
-            Class<? extends Channel> channelKlass = entry.getKey();
-            Set<String> channelNames = entry.getValue().keySet();
-            channelsNotReused.get(channelKlass).addAll(channelNames);
-        }
+        Set<String> channelsNotReused = new HashSet<>(channelCache.keySet());
 
         Set<String> channelNames = agentConf.getChannelSet();
         Map<String, ComponentConfiguration> compMap = agentConf.getChannelConfigMap();
@@ -206,46 +201,30 @@ public abstract class AbstractConfigurationProvider implements ConfigurationProv
         /*
          * Any channel which was not re-used, will have it's reference removed
          */
-        for (Class<? extends Channel> channelKlass : channelsNotReused.keySet()) {
-            Map<String, Channel> channelMap = channelCache.get(channelKlass);
-            if (channelMap != null) {
-                for (String channelName : channelsNotReused.get(channelKlass)) {
-                    if (channelMap.remove(channelName) != null) {
-                        logger.info("Removed {} of type {}", channelName, channelKlass);
-                    }
-                }
-                if (channelMap.isEmpty()) {
-                    channelCache.remove(channelKlass);
-                }
+        for (String channelName : channelsNotReused) {
+            CachedChannel removed = channelCache.remove(channelName);
+            if (removed != null) {
+                logger.info("Removed {} of type {}", channelName, removed.type);
             }
         }
     }
 
-    private Channel getOrCreateChannel(
-            ListMultimap<Class<? extends Channel>, String> channelsNotReused, String name, String type)
-            throws FlumeException {
-
-        Class<? extends Channel> channelClass = channelFactory.getClass(type);
-        /*
-         * Channel has requested a new instance on each re-configuration
-         */
-        if (channelClass.isAnnotationPresent(Disposable.class)) {
-            Channel channel = channelFactory.create(name, type);
-            channel.setName(name);
-            return channel;
-        }
-        Map<String, Channel> channelMap = channelCache.get(channelClass);
-        if (channelMap == null) {
-            channelMap = new HashMap<String, Channel>();
-            channelCache.put(channelClass, channelMap);
-        }
-        Channel channel = channelMap.get(name);
-        if (channel == null) {
+    private Channel getOrCreateChannel(Set<String> channelsNotReused, String name, String type) throws FlumeException {
+        ChannelProvider provider = channelFactory.getProvider(type);
+        // Different spellings of the same type, such as `memory` and `MEMORY`, select the same channel
+        String canonicalType = provider.getName().toLowerCase(Locale.ROOT);
+        CachedChannel cached = channelCache.get(name);
+        Channel channel;
+        if (cached != null
+                && cached.type.equals(canonicalType)
+                && !cached.channel.getClass().isAnnotationPresent(Disposable.class)) {
+            channel = cached.channel;
+        } else {
             channel = channelFactory.create(name, type);
             channel.setName(name);
-            channelMap.put(name, channel);
+            channelCache.put(name, new CachedChannel(canonicalType, channel));
         }
-        channelsNotReused.get(channelClass).remove(name);
+        channelsNotReused.remove(name);
         return channel;
     }
 
@@ -504,6 +483,16 @@ public abstract class AbstractConfigurationProvider implements ConfigurationProv
                     logger.error(msg, e);
                 }
             }
+        }
+    }
+
+    private static final class CachedChannel {
+        final String type;
+        final Channel channel;
+
+        CachedChannel(String type, Channel channel) {
+            this.type = type;
+            this.channel = channel;
         }
     }
 

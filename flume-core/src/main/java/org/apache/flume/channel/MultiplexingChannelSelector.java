@@ -140,7 +140,7 @@ public class MultiplexingChannelSelector extends AbstractChannelSelector {
             implements ChannelSelectorProvider {
 
         public Provider() {
-            super("multiplexing", MultiplexingChannelSelector.class);
+            super("multiplexing", MultiplexingChannelSelector::new);
         }
     }
 }

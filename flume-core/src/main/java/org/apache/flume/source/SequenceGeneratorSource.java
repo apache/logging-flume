@@ -130,7 +130,7 @@ public class SequenceGeneratorSource extends AbstractPollableSource implements C
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("seq", SequenceGeneratorSource.class);
+            super("seq", SequenceGeneratorSource::new);
         }
     }
 }

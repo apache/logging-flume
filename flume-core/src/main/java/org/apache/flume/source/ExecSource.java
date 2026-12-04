@@ -507,7 +507,7 @@ public class ExecSource extends AbstractSource implements EventDrivenSource, Con
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("exec", ExecSource.class);
+            super("exec", ExecSource::new);
         }
     }
 }

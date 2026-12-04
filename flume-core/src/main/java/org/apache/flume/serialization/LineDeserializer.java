@@ -168,7 +168,7 @@ public class LineDeserializer implements EventDeserializer {
             implements EventDeserializerProvider {
 
         public Provider() {
-            super("line", LineDeserializer.Builder.class);
+            super("line", LineDeserializer.Builder::new);
         }
     }
 }

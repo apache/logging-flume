@@ -157,7 +157,7 @@ public class LoadBalancingChannelSelector extends AbstractChannelSelector {
             implements ChannelSelectorProvider {
 
         public Provider() {
-            super("load_balancing", LoadBalancingChannelSelector.class);
+            super("load_balancing", LoadBalancingChannelSelector::new);
         }
     }
 }

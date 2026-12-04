@@ -70,7 +70,7 @@ public class RollTimePathManager extends DefaultPathManager {
             implements PathManagerProvider {
 
         public Provider() {
-            super("rolltime", RollTimePathManager.Builder.class);
+            super("rolltime", RollTimePathManager.Builder::new);
         }
     }
 }

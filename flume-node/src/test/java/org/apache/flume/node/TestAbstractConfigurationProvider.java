@@ -26,6 +26,7 @@ import org.apache.flume.Transaction;
 import org.apache.flume.annotations.Disposable;
 import org.apache.flume.annotations.Recyclable;
 import org.apache.flume.channel.AbstractChannel;
+import org.apache.flume.channel.MemoryChannel;
 import org.apache.flume.conf.Configurable;
 import org.apache.flume.conf.FlumeConfiguration;
 import org.apache.flume.event.Event;
@@ -105,6 +106,21 @@ public class TestAbstractConfigurationProvider {
         Assert.assertTrue(channel3 instanceof RecyclableChannel);
 
         Assert.assertNotSame(channel1, channel3);
+    }
+
+    @Test
+    public void testChannelReusedWithDifferentSpellingOfType() throws Exception {
+        String agentName = "agent1";
+        MemoryConfigurationProvider provider =
+                new MemoryConfigurationProvider(agentName, getPropertiesForChannel(agentName, "memory"));
+        Channel channel1 =
+                provider.getConfiguration().getChannels().values().iterator().next();
+        Assert.assertTrue(channel1 instanceof MemoryChannel);
+
+        provider.setProperties(getPropertiesForChannel(agentName, "MEMORY"));
+        Channel channel2 =
+                provider.getConfiguration().getChannels().values().iterator().next();
+        Assert.assertSame(channel1, channel2);
     }
 
     @Test
