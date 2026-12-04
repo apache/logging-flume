@@ -24,7 +24,6 @@
 ** xref:FlumeDeveloperGuide.adoc[Flume Developer Guide]
 * xref:release-notes.adoc[Release Notes]
 * xref:team.adoc[Team]
-* xref:mailinglists.adoc[Mailing Lists]
 * xref:source.adoc[Source Repository]
 * xref:subprojects.adoc[Subprojects]
 ** link:/flume/2.x/jms/index.html[Flume JMS]

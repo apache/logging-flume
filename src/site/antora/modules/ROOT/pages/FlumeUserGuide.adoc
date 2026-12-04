@@ -6434,6 +6434,105 @@ JSON::
 ====
 ////
 
+== Custom Components
+
+As noted in the sections on the individual types of Flume components, users may provide
+their own custom Sources, Sinks, Channels, SinkProcessors, ConfigFilters, ChannelSelectors,
+Interceptors, EventSerializers, and EventDeserializers.
+
+The `type` property of a component's configuration selects its implementation. It is either
+the fully qualified name of the component class or a short type name registered by a
+provider. Providers are discovered with `java.util.ServiceLoader`, so registering one lets
+users of your component write `type = mysource` instead of `type = com.example.flume.MySource`.
+
+Each kind of component has its own provider interface:
+
+[cols="1,2,2",options="header"]
+|===
+|Component |Provider interface |Component class
+|Source |`org.apache.flume.spi.SourceProvider` |`org.apache.flume.Source`
+|Channel |`org.apache.flume.spi.ChannelProvider` |`org.apache.flume.Channel`
+|Sink |`org.apache.flume.spi.SinkProvider` |`org.apache.flume.Sink`
+|Sink Processor |`org.apache.flume.spi.SinkProcessorProvider` |`org.apache.flume.SinkProcessor`
+|Channel Selector |`org.apache.flume.spi.ChannelSelectorProvider` |`org.apache.flume.ChannelSelector`
+|Interceptor |`org.apache.flume.spi.InterceptorProvider` |`org.apache.flume.interceptor.Interceptor.Builder`
+|Event Serializer |`org.apache.flume.spi.EventSerializerProvider` |`org.apache.flume.serialization.EventSerializer.Builder`
+|Event Deserializer |`org.apache.flume.spi.EventDeserializerProvider` |`org.apache.flume.serialization.EventDeserializer.Builder`
+|Config Filter |`org.apache.flume.configfilter.ConfigFilterProvider` |`org.apache.flume.configfilter.ConfigFilter`
+|===
+
+A provider returns the type name with `getName()` and the component class with
+`getComponentClass()`. For components that are created through a builder, such as
+interceptors and event serializers, the component class is the builder class. The component
+class must have a public no-argument constructor. Type names are compared case-insensitively.
+
+[discrete]
+==== Writing a provider
+
+The simplest way to write a provider is to extend `org.apache.flume.spi.AbstractComponentProvider`,
+which maps a fixed name to a fixed class:
+
+[source,java]
+----
+package com.example.flume;
+
+import org.apache.flume.Source;
+import org.apache.flume.spi.AbstractComponentProvider;
+import org.apache.flume.spi.SourceProvider;
+
+public final class MySourceProvider extends AbstractComponentProvider<Source> implements SourceProvider {
+
+    public MySourceProvider() {
+        super("mysource", MySource.class);
+    }
+}
+----
+
+`ConfigFilterProvider` does not extend `ComponentProvider`, so a config filter provider
+implements `getName()` and `getComponentClass()` directly.
+
+[discrete]
+==== Registering a provider
+
+Register the provider in a file named after the provider interface, in this case
+`META-INF/services/org.apache.flume.spi.SourceProvider`:
+
+----
+com.example.flume.MySourceProvider
+----
+
+If your code runs on the module path, declare the provider in your `module-info.java` instead:
+
+[source,java]
+----
+module com.example.flume {
+    requires org.apache.flume.core;
+    provides org.apache.flume.spi.SourceProvider with com.example.flume.MySourceProvider;
+}
+----
+
+If you build with https://bnd.bndtools.org/[bnd], as Flume itself does, you can annotate the
+provider with `@aQute.bnd.annotation.spi.ServiceProvider(SourceProvider.class)` and let bnd
+generate both the service file and the module descriptor.
+
+[discrete]
+==== Using the component
+
+Put the JAR with your component and its provider on the agent's class path and select it by
+its type name:
+
+[source,properties]
+----
+a1.sources.r1.type = mysource
+----
+
+Providers are loaded once, the first time a component of that kind is configured, so the
+agent must be restarted to pick up new providers. If two providers register the same type
+name, an error is logged at startup and any configuration that uses that type fails; use the
+fully qualified class name to avoid such a conflict.
+
+
+
 == Security
 
 The Thrift source and Thrift sink support
@@ -7109,47 +7208,3 @@ volunteers come forward who will maintain them.
 
 ==== Log4j 1.x Appender
 The Log4j 1.x Appender was retired since Log4j 1 has not been supported since 2015.
-
-////
-Flume has a fully plugin-based architecture. While Flume ships with many
-out-of-the-box sources, channels, sinks, serializers, and the like, many
-implementations exist which ship separately from Flume.
-
-While it has always been possible to include custom Flume components by
-adding their jars to the FLUME++_++CLASSPATH variable in the flume-env.sh file,
-Flume now supports a special directory called `plugins.d` which automatically
-picks up plugins that are packaged in a specific format. This allows for easier
-management of plugin packaging issues as well as simpler debugging and
-troubleshooting of several classes of issues, especially library dependency
-conflicts.
-
-===== The plugins.d directory
-
-The `plugins.d` directory is located at `$FLUME++_++HOME/plugins.d`. At startup
-time, the `flume-ng` start script looks in the `plugins.d` directory for
-plugins that conform to the below format and includes them in proper paths when
-starting up `java`.
-
-===== Directory layout for plugins
-
-Each plugin (subdirectory) within `plugins.d` can have up to three
-sub-directories:
-
-. lib - the plugin's jar(s)
-. libext - the plugin's dependency jar(s)
-. native - any required native libraries, such as `.so` files
-
-Example of two plugins within the plugins.d directory:
-
-[source,none]
-----
-plugins.d/
-plugins.d/custom-source-1/
-plugins.d/custom-source-1/lib/my-source.jar
-plugins.d/custom-source-1/libext/spring-core-2.5.6.jar
-plugins.d/custom-source-2/
-plugins.d/custom-source-2/lib/custom.jar
-plugins.d/custom-source-2/native/gettext.so
-----
-
-////

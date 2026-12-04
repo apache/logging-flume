@@ -29,6 +29,30 @@ image::DevGuide_image00.png[Agent component diagram]
 
 == News
 
+
+=== Dec xx, 2026 - Apache Flume 2.0.0 Released
+
+After several years of dormancy a new version of Apache Flume has been released with
+several significant changes. This is also the first release of Flume while under
+the umbrella of the Apache Logging Services project.
+
+Some of the major changes in this release include:
+
+. Many components have been split out of the base flume repository to reduce the number
+of dependencies and reduce the build time.
+. Several components have been retired either due to unmaintained dependencies or the
+desire of existing committers to only include features they use and are comfortable supporting.
+See xref:FlumeUserGuide.adoc#_retired_components[Retired Components] for a full list.
+. Flume no longer releases an executable binary. Instead, it can be built using a "normal"
+Maven or Gradle project allowing the user to include only the components they require.
+The https://github.com/apache/logging-flume-samples[Flume Samples] repository provides
+some examples on how to create a Flume instance that can be easily deployed.
+. Flume now requires a minimum of Java 17 to build and run.
+. Components now use a ComponentProvider to register as a component so custom components
+can be on an equal footing with Flume provided components.
+
+
+
 === Oct 24, 2022 - Apache Flume 1.11.0 Released
 
 The Apache Flume team is pleased to announce the release of Flume 1.11.0.
