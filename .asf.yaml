@@ -98,3 +98,39 @@ github:
         - type: deletion
         - type: non_fast_forward
         - type: update
+
+project:
+  metadata:
+    key: logging-flume
+    committee: logging
+    name: Apache Flume
+    description: |
+      Apache Flume is a distributed, reliable, and available system for efficiently collecting, aggregating and
+      moving large amounts of log data from many different sources to a centralized data store.
+
+      A Flume agent is assembled from sources, which receive or poll events, channels, which buffer them, and sinks,
+      which deliver them to the next agent or to their final destination. Its streaming data flow model offers
+      tunable reliability, as well as failover and recovery mechanisms.
+
+      This project contains the Flume agent, the client SDK and the plugin API, together with the built-in sources,
+      channels and sinks, such as the taildir, syslog and netcat sources and the file and spillable memory channels,
+      the configuration filters and the monitoring services. Additional components are released by the other Apache
+      Flume projects.
+    short_description: Apache Flume is a distributed, reliable, and available system for efficiently collecting, aggregating and moving large amounts of log data from many different sources to a centralized data store.
+    homepage: https://flume.apache.org/
+    download_page: https://flume.apache.org/2.x/download.html
+    bug_database: https://github.com/apache/logging-flume/issues
+    mailing_lists: https://flume.apache.org/mailinglists.html
+    security_contact: security@logging.apache.org
+    repositories:
+    - https://github.com/apache/logging-flume.git
+    categories:
+    - big-data
+    programming_languages:
+    - Java
+    version_method: semver
+    cycle_match: (\d+\.\d+)\..*
+  policy:
+    license_check_mode: RAT
+  features:
+    atr_sync: true

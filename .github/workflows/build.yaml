@@ -20,7 +20,7 @@ name: build
 on:
   push:
     branches:
-      - "trunk"
+      - "main"
       - "release/*"
   pull_request:
   # Dependabot PRs are auto-merged with `GITHUB_TOKEN`, so their merge commits trigger no `push` run.
@@ -64,7 +64,7 @@ jobs:
 
   deploy-snapshot:
     needs: build
-    if: github.repository == 'apache/logging-flume' && github.ref_name == 'trunk'
+    if: github.repository == 'apache/logging-flume' && github.ref_name == 'main'
     uses: apache/logging-parent/.github/workflows/deploy-snapshot-reusable.yaml@gha/v0
     # Secrets for deployments
     secrets:

@@ -41,6 +41,59 @@ Flume to solve certain known issues and limitations of the original design.
 
 Apache Flume is open-sourced under the Apache Software Foundation License v2.0.
 
+## Active Flume projects, repos
+
+Apache Flume is developed in several Git repositories.
+Each repository is released on its own: the core repository provides the agent, and the other repositories provide additional components.
+
+### Core
+
+* [Flume](https://github.com/apache/logging-flume) (`logging-flume`) contains the Flume agent and the APIs used by all the other components:
+    * `flume-sdk` and `flume-core`: the event model, the client SDK and the plugin API,
+    * `flume-node`: the agent itself,
+    * the built-in channels, sources and sinks, including the `file` and `spillablememory` channels, the `taildir`, `syslog` and `netcat` sources, and the configuration filters,
+    * the HTTP, Prometheus and Ganglia monitoring services,
+    * `flume-core-bom` and `flume-third-party-bom`, the bills of materials.
+
+### Components
+
+These repositories contain additional sources, sinks and channels, which can be added to the classpath of a Flume agent.
+
+* [HTTP](https://github.com/apache/logging-flume-http) (`logging-flume-http`): `flume-http-source` and `flume-http-sink`, to receive and send events over HTTP or HTTPS.
+* [JDBC](https://github.com/apache/logging-flume-jdbc) (`logging-flume-jdbc`): `flume-jdbc-channel`, a channel that stores events in a database.
+* [JMS](https://github.com/apache/logging-flume-jms) (`logging-flume-jms`): `flume-jms-source`, to consume events from a JMS queue or topic.
+* [Kafka](https://github.com/apache/logging-flume-kafka) (`logging-flume-kafka`): `flume-kafka-source`, `flume-kafka-sink` and `flume-kafka-channel`.
+* [MongoDB](https://github.com/apache/logging-flume-mongodb) (`logging-flume-mongodb`): `flume-mongodb-sink`, to write events to MongoDB.
+* [RPC](https://github.com/apache/logging-flume-rpc) (`logging-flume-rpc`): the Avro and Thrift RPC protocols used to chain Flume agents and to send events from applications:
+    * `flume-avro-client`, `flume-avro-source`, `flume-avro-sink` and `flume-avro-serializer`,
+    * `flume-thrift-client`, `flume-thrift-source` and `flume-thrift-sink`,
+    * `flume-spooldir-source`, to ingest files dropped in a directory,
+    * `flume-embedded-agent`, to run a Flume agent inside an application.
+
+### Framework integrations
+
+* [Spring Boot](https://github.com/apache/logging-flume-spring-boot) (`logging-flume-spring-boot`): `flume-spring-boot`, to assemble a Flume agent from Spring beans.
+
+### Other repositories
+
+These repositories are maintained but never released:
+
+* [Website](https://github.com/apache/logging-flume-site) (`logging-flume-site`): the sources of the https://flume.apache.org/ website.
+  The documentation of each component is published from its own repository.
+* [Samples](https://github.com/apache/logging-flume-samples) (`logging-flume-samples`): sample applications that send events to Flume and assemble Flume agents, either natively or with Spring Boot.
+
+## Dormant Flume repositories
+
+The following repositories are no longer maintained: they receive no updates and will not be released.
+
+* [Hadoop](https://github.com/apache/logging-flume-hadoop) (`logging-flume-hadoop`): the HDFS, Hive, HBase 2 and Kudu sinks, and the Hadoop credential store configuration filter.
+* [IRC](https://github.com/apache/logging-flume-irc) (`logging-flume-irc`): the IRC sink.
+* [Legacy](https://github.com/apache/logging-flume-legacy) (`logging-flume-legacy`): the legacy Avro and Thrift sources and the Log4j 1 appender.
+* [Morphline](https://github.com/apache/logging-flume-morphline) (`logging-flume-morphline`): the Morphline Solr sink.
+* [Scribe](https://github.com/apache/logging-flume-scribe) (`logging-flume-scribe`): the Scribe source.
+* [Search](https://github.com/apache/logging-flume-search) (`logging-flume-search`): the Elasticsearch sink.
+* [Twitter](https://github.com/apache/logging-flume-twitter) (`logging-flume-twitter`): the Twitter source.
+
 ## Documentation
 
 Documentation is included in the binary distribution under the docs directory.

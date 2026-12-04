@@ -54,7 +54,7 @@ updates:
       # No group matches major updates, so each one gets a separate PR.
       maven-minor-updates:
         update-types: [ "minor", "patch" ]
-    target-branch: "trunk"
+    target-branch: "main"
     registries:
       - maven-central
 
@@ -65,4 +65,4 @@ updates:
     groups:
       github-actions-updates:
         patterns: [ "*" ]
-    target-branch: "trunk"
+    target-branch: "main"
