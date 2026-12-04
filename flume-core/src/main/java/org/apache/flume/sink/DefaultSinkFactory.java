@@ -23,8 +23,6 @@ import com.google.common.base.Preconditions;
 import org.apache.flume.FlumeException;
 import org.apache.flume.Sink;
 import org.apache.flume.SinkFactory;
-import org.apache.flume.conf.ComponentWithClassName;
-import org.apache.flume.conf.sink.SinkType;
 import org.apache.flume.spi.SinkProvider;
 import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
@@ -35,13 +33,8 @@ public class DefaultSinkFactory implements SinkFactory {
 
     private static final Logger logger = LogManager.getLogger();
 
-    @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<SinkProvider, Sink> REGISTRY = ComponentRegistry.of(
-            SinkProvider.class,
-            SinkProvider::of,
-            Sink.class,
-            "sink",
-            type -> ComponentWithClassName.getClassName(SinkType.class, type));
+    private static final ComponentRegistry<SinkProvider, Sink> REGISTRY =
+            ComponentRegistry.of(SinkProvider.class, SinkProvider::of, Sink.class, "sink");
 
     @Override
     public Sink create(String name, String type) throws FlumeException {

@@ -25,6 +25,8 @@ import org.apache.flume.conf.BasicConfigurationConstants;
 import org.apache.flume.conf.ComponentConfiguration;
 import org.apache.flume.conf.ComponentConfigurationFactory;
 import org.apache.flume.conf.ConfigurationException;
+import org.apache.flume.conf.sink.SinkProcessorConfiguration.SinkProcessorConfigurationType;
+import org.apache.flume.sink.SinkProcessorFactory;
 
 public class SinkGroupConfiguration extends ComponentConfiguration {
     private Context processorContext;
@@ -52,12 +54,14 @@ public class SinkGroupConfiguration extends ComponentConfiguration {
         Map<String, String> params = context.getSubProperties(BasicConfigurationConstants.CONFIG_SINK_PROCESSOR_PREFIX);
         processorContext = new Context();
         processorContext.putAll(params);
-        SinkProcessorType spType =
-                getKnownSinkProcessor(processorContext.getString(BasicConfigurationConstants.CONFIG_TYPE));
+        String spType = ComponentConfigurationFactory.getConfigurationType(
+                processorContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
+                type -> SinkProcessorFactory.getProvider(type).getName(),
+                SinkProcessorConfigurationType.class);
 
         if (spType != null) {
             processorConf = (SinkProcessorConfiguration) ComponentConfigurationFactory.create(
-                    this.getComponentName() + "-processor", spType.toString(), ComponentType.SINK_PROCESSOR);
+                    this.getComponentName() + "-processor", spType, ComponentType.SINK_PROCESSOR);
             if (processorConf != null) {
                 processorConf.setSinks(new HashSet<String>(sinks));
                 processorConf.configure(processorContext);
@@ -80,17 +84,5 @@ public class SinkGroupConfiguration extends ComponentConfiguration {
 
     public void setSinkProcessorConfiguration(SinkProcessorConfiguration conf) {
         this.processorConf = conf;
-    }
-
-    private SinkProcessorType getKnownSinkProcessor(String type) {
-        SinkProcessorType[] values = SinkProcessorType.values();
-        for (SinkProcessorType value : values) {
-            if (value.toString().equalsIgnoreCase(type)) return value;
-            String sinkProcessClassName = value.getClassName();
-            if (sinkProcessClassName != null && sinkProcessClassName.equalsIgnoreCase(type)) {
-                return value;
-            }
-        }
-        return null;
     }
 }

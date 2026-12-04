@@ -47,6 +47,8 @@ public class TestAgentConfiguration {
         PROPERTIES.put(SOURCES + ".s1.type", "s1_type");
         PROPERTIES.put(SOURCES + ".s1.channels", "c1");
         PROPERTIES.put(SOURCES + ".s2.type", "jms");
+        // The JMS source is not on the class path: select its configuration class explicitly
+        PROPERTIES.put(SOURCES + ".s2.config", "jms");
         PROPERTIES.put(SOURCES + ".s2.channels", "c2");
         PROPERTIES.put(CHANNELS, "c1 c2");
         PROPERTIES.put(CHANNELS + ".c1.type", "c1_type");
@@ -61,6 +63,8 @@ public class TestAgentConfiguration {
         PROPERTIES.put(AGENT + ".configfilters", "f1 f2");
         PROPERTIES.put(AGENT + ".configfilters.f1.type", "f1_type");
         PROPERTIES.put(AGENT + ".configfilters.f2.type", "env");
+        // The environment variable config filter is not on the class path: select its configuration class explicitly
+        PROPERTIES.put(AGENT + ".configfilters.f2.config", "env");
     }
 
     @Test

@@ -17,94 +17,128 @@
 package org.apache.flume.spi;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 
-import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.function.Function;
-import org.apache.flume.conf.channel.ChannelSelectorType;
-import org.apache.flume.conf.channel.ChannelType;
-import org.apache.flume.conf.sink.SinkProcessorType;
-import org.apache.flume.conf.sink.SinkType;
-import org.apache.flume.conf.source.SourceType;
-import org.apache.flume.formatter.output.PathManagerType;
-import org.apache.flume.interceptor.InterceptorType;
-import org.apache.flume.serialization.EventDeserializerType;
-import org.apache.flume.serialization.EventSerializerType;
+import org.apache.flume.channel.LoadBalancingChannelSelector;
+import org.apache.flume.channel.MemoryChannel;
+import org.apache.flume.channel.MultiplexingChannelSelector;
+import org.apache.flume.channel.ReplicatingChannelSelector;
+import org.apache.flume.channel.RoutableProxyChannelSelector;
+import org.apache.flume.formatter.output.DefaultPathManager;
+import org.apache.flume.formatter.output.RollTimePathManager;
+import org.apache.flume.interceptor.HostInterceptor;
+import org.apache.flume.interceptor.RegexExtractorInterceptor;
+import org.apache.flume.interceptor.RegexFilteringInterceptor;
+import org.apache.flume.interceptor.RemoveHeaderInterceptor;
+import org.apache.flume.interceptor.SearchAndReplaceInterceptor;
+import org.apache.flume.interceptor.StaticInterceptor;
+import org.apache.flume.interceptor.TimestampInterceptor;
+import org.apache.flume.serialization.BodyTextEventSerializer;
+import org.apache.flume.serialization.HeaderAndBodyTextEventSerializer;
+import org.apache.flume.serialization.LineDeserializer;
+import org.apache.flume.sink.DefaultSinkProcessor;
+import org.apache.flume.sink.FailoverSinkProcessor;
+import org.apache.flume.sink.LoadBalancingSinkProcessor;
+import org.apache.flume.sink.LoggerSink;
+import org.apache.flume.sink.NullSink;
+import org.apache.flume.sink.RollingFileSink;
+import org.apache.flume.source.ExecSource;
+import org.apache.flume.source.NetcatSource;
+import org.apache.flume.source.SequenceGeneratorSource;
 import org.junit.Test;
 
 /**
- * Checks that the providers in {@code flume-core} use the same names and classes as the legacy type enums.
+ * Checks the names and classes of the providers in {@code flume-core}.
+ *
+ * <p>The names are part of the configuration format and must not change.
  */
 public class TestCoreComponentProviders {
 
     @Test
     public void sources() {
-        check(SourceProvider.class, 3, name -> SourceType.valueOf(name).getClassName());
+        check(
+                SourceProvider.class,
+                Map.of(
+                        "exec", ExecSource.class,
+                        "netcat", NetcatSource.class,
+                        "seq", SequenceGeneratorSource.class));
     }
 
     @Test
     public void sinks() {
-        check(SinkProvider.class, 3, name -> SinkType.valueOf(name).getClassName());
+        check(
+                SinkProvider.class,
+                Map.of("file_roll", RollingFileSink.class, "logger", LoggerSink.class, "null", NullSink.class));
     }
 
     @Test
     public void channels() {
-        check(ChannelProvider.class, 1, name -> ChannelType.valueOf(name).getClassName());
+        check(ChannelProvider.class, Map.of("memory", MemoryChannel.class));
     }
 
     @Test
     public void channelSelectors() {
-        check(ChannelSelectorProvider.class, 4, name -> ChannelSelectorType.valueOf(name)
-                .getClassName());
+        check(
+                ChannelSelectorProvider.class,
+                Map.of(
+                        "load_balancing", LoadBalancingChannelSelector.class,
+                        "multiplexing", MultiplexingChannelSelector.class,
+                        "replicating", ReplicatingChannelSelector.class,
+                        "routable_proxy", RoutableProxyChannelSelector.class));
     }
 
     @Test
     public void sinkProcessors() {
-        check(SinkProcessorProvider.class, 3, name -> SinkProcessorType.valueOf(name)
-                .getClassName());
+        check(
+                SinkProcessorProvider.class,
+                Map.of(
+                        "default", DefaultSinkProcessor.class,
+                        "failover", FailoverSinkProcessor.class,
+                        "load_balance", LoadBalancingSinkProcessor.class));
     }
 
     @Test
     public void interceptors() {
-        check(InterceptorProvider.class, InterceptorType.values().length, name -> InterceptorType.valueOf(name)
-                .getBuilderClass()
-                .getName());
+        check(
+                InterceptorProvider.class,
+                Map.of(
+                        "host", HostInterceptor.Builder.class,
+                        "regex_extractor", RegexExtractorInterceptor.Builder.class,
+                        "regex_filter", RegexFilteringInterceptor.Builder.class,
+                        "remove_header", RemoveHeaderInterceptor.Builder.class,
+                        "search_replace", SearchAndReplaceInterceptor.Builder.class,
+                        "static", StaticInterceptor.Builder.class,
+                        "timestamp", TimestampInterceptor.Builder.class));
     }
 
     @Test
     public void eventSerializers() {
-        check(EventSerializerProvider.class, 2, name -> EventSerializerType.valueOf(name)
-                .getBuilderClass()
-                .getName());
+        check(
+                EventSerializerProvider.class,
+                Map.of(
+                        "header_and_text", HeaderAndBodyTextEventSerializer.Builder.class,
+                        "text", BodyTextEventSerializer.Builder.class));
     }
 
     @Test
     public void eventDeserializers() {
-        check(EventDeserializerProvider.class, 1, name -> EventDeserializerType.valueOf(name)
-                .getBuilderClass()
-                .getName());
+        check(EventDeserializerProvider.class, Map.of("line", LineDeserializer.Builder.class));
     }
 
     @Test
     public void pathManagers() {
-        check(PathManagerProvider.class, 2, name -> PathManagerType.valueOf(name)
-                .getBuilderClass()
-                .getName());
+        check(
+                PathManagerProvider.class,
+                Map.of("default", DefaultPathManager.Builder.class, "rolltime", RollTimePathManager.Builder.class));
     }
 
-    private static <P extends ComponentProvider<?>> void check(
-            Class<P> providerType, int expectedCount, Function<String, String> legacyClassName) {
-        int count = 0;
+    private static <P extends ComponentProvider<?>> void check(Class<P> providerType, Map<String, Class<?>> expected) {
+        Map<String, Class<?>> actual = new HashMap<>();
         for (P provider : ServiceLoader.load(providerType)) {
-            String name = provider.getName();
-            assertFalse(name, name.isEmpty());
-            assertEquals(
-                    name,
-                    legacyClassName.apply(name.toUpperCase(Locale.ROOT)),
-                    provider.create().getClass().getName());
-            count++;
+            actual.put(provider.getName(), provider.create().getClass());
         }
-        assertEquals(providerType.getSimpleName(), expectedCount, count);
+        assertEquals(providerType.getSimpleName(), expected, actual);
     }
 }

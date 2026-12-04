@@ -20,7 +20,6 @@ import aQute.bnd.annotation.Cardinality;
 import aQute.bnd.annotation.Resolution;
 import aQute.bnd.annotation.spi.ServiceConsumer;
 import com.google.common.base.Preconditions;
-import java.util.Locale;
 import org.apache.flume.Context;
 import org.apache.flume.annotations.InterfaceAudience;
 import org.apache.flume.annotations.InterfaceStability;
@@ -35,27 +34,15 @@ import org.apache.flume.spi.internal.ComponentRegistry;
         cardinality = Cardinality.MULTIPLE)
 public class EventDeserializerFactory {
 
-    @SuppressWarnings("deprecation")
     private static final ComponentRegistry<EventDeserializerProvider, EventDeserializer.Builder> REGISTRY =
             ComponentRegistry.of(
                     EventDeserializerProvider.class,
                     EventDeserializerProvider::of,
                     EventDeserializer.Builder.class,
-                    "event deserializer",
-                    EventDeserializerFactory::getLegacyClassName);
+                    "event deserializer");
 
     public static EventDeserializer getInstance(String deserializerType, Context context, ResettableInputStream in) {
         Preconditions.checkNotNull(deserializerType, "deserializer type must not be null");
         return REGISTRY.create(deserializerType).build(context, in);
-    }
-
-    private static String getLegacyClassName(String type) {
-        try {
-            Class<?> builderClass =
-                    EventDeserializerType.valueOf(type.toUpperCase(Locale.ROOT)).getBuilderClass();
-            return builderClass != null ? builderClass.getName() : null;
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }

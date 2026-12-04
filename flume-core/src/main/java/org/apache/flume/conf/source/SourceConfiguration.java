@@ -18,7 +18,6 @@ package org.apache.flume.conf.source;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.apache.flume.Context;
@@ -31,8 +30,6 @@ import org.apache.flume.conf.FlumeConfigurationError;
 import org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning;
 import org.apache.flume.conf.FlumeConfigurationErrorType;
 import org.apache.flume.conf.channel.ChannelSelectorConfiguration;
-import org.apache.flume.conf.channel.ChannelSelectorConfiguration.ChannelSelectorConfigurationType;
-import org.apache.flume.conf.channel.ChannelSelectorType;
 
 public class SourceConfiguration extends ComponentConfiguration {
     protected Set<String> channels;
@@ -68,27 +65,12 @@ public class SourceConfiguration extends ComponentConfiguration {
             }
             Map<String, String> selectorParams =
                     context.getSubProperties(BasicConfigurationConstants.CONFIG_SOURCE_CHANNELSELECTOR_PREFIX);
-            String selType;
-            if (selectorParams != null && !selectorParams.isEmpty()) {
-                selType = selectorParams.get(BasicConfigurationConstants.CONFIG_TYPE);
-            } else {
-                selType = ChannelSelectorConfigurationType.REPLICATING.toString();
-            }
-
-            if (selType == null || selType.isEmpty()) {
-                selType = ChannelSelectorConfigurationType.REPLICATING.toString();
-            }
-            ChannelSelectorType selectorType = this.getKnownChannelSelector(selType);
             Context selectorContext = new Context();
             selectorContext.putAll(selectorParams);
-            String config = null;
-            if (selectorType == null) {
-                config = selectorContext.getString(BasicConfigurationConstants.CONFIG_CONFIG);
-                if (config == null || config.isEmpty()) {
-                    config = "OTHER";
-                }
-            } else {
-                config = selectorType.toString().toUpperCase(Locale.ENGLISH);
+            // A custom configuration class, if any
+            String config = selectorContext.getString(BasicConfigurationConstants.CONFIG_CONFIG);
+            if (config == null || config.isEmpty()) {
+                config = "OTHER";
             }
 
             this.selectorConf = (ChannelSelectorConfiguration) ComponentConfigurationFactory.create(
@@ -114,16 +96,6 @@ public class SourceConfiguration extends ComponentConfiguration {
             sb.append(FlumeConfiguration.INDENTSTEP).append(channel).append(FlumeConfiguration.NEWLINE);
         }
         return sb.toString();
-    }
-
-    private ChannelSelectorType getKnownChannelSelector(String type) {
-        ChannelSelectorType[] values = ChannelSelectorType.values();
-        for (ChannelSelectorType value : values) {
-            if (value.toString().equalsIgnoreCase(type)) return value;
-            String clName = value.getClassName();
-            if (clName != null && clName.equalsIgnoreCase(type)) return value;
-        }
-        return null;
     }
 
     public enum SourceConfigurationType {

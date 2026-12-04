@@ -32,7 +32,7 @@ public class TestTimestampInterceptor {
     @Test
     public void testBasic() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.TIMESTAMP.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("timestamp");
         Interceptor interceptor = builder.build();
 
         Event event = EventBuilder.withBody("test event", Charsets.UTF_8);
@@ -54,7 +54,7 @@ public class TestTimestampInterceptor {
         Context ctx = new Context();
         ctx.put("preserveExisting", "true");
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.TIMESTAMP.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("timestamp");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 
@@ -78,7 +78,7 @@ public class TestTimestampInterceptor {
         Context ctx = new Context();
         ctx.put("preserveExisting", "false"); // DEFAULT BEHAVIOR
 
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.TIMESTAMP.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("timestamp");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 
@@ -98,7 +98,7 @@ public class TestTimestampInterceptor {
     public void testCustomHeader() throws Exception {
         Context ctx = new Context();
         ctx.put(TimestampInterceptor.Constants.CONFIG_HEADER_NAME, "timestampHeader");
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.TIMESTAMP.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("timestamp");
         builder.configure(ctx);
         Interceptor interceptor = builder.build();
 
