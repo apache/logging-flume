@@ -117,6 +117,12 @@
     <a class="nav-link" href="subprojects.html">Subprojects</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/http/index.html">Flume HTTP</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/jdbc/index.html">Flume JDBC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="/flume/2.x/jms/index.html">Flume JMS</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -3796,6 +3802,13 @@ a1.sources.r1.channels = c1</code></pre>
 </div>
 </div>
 <div class="sect3">
+<h4 id="_http_source"><a class="anchor" href="#_http_source"></a>HTTP Source</h4>
+<div class="paragraph">
+<p>This content is provided by the <a href="/flume/2.x/http/index.html">Flume HTTP</a> module.
+See <a href="/flume/2.x/http/user-guide.html#http-source">HTTP Source</a> in the Flume HTTP documentation.</p>
+</div>
+</div>
+<div class="sect3">
 <h4 id="_custom_source"><a class="anchor" href="#_custom_source"></a>Custom Source</h4>
 <div class="paragraph">
 <p>A custom source is your own implementation of the Source interface. A custom
@@ -4378,6 +4391,13 @@ See <a href="/flume/2.x/kafka/user-guide.html#kafka-sink">Kafka Sink</a> in the 
 </div>
 </div>
 <div class="sect3">
+<h4 id="_http_sink"><a class="anchor" href="#_http_sink"></a>HTTP Sink</h4>
+<div class="paragraph">
+<p>This content is provided by the <a href="/flume/2.x/http/index.html">Flume HTTP</a> module.
+See <a href="/flume/2.x/http/user-guide.html#http-sink">HTTP Sink</a> in the Flume HTTP documentation.</p>
+</div>
+</div>
+<div class="sect3">
 <h4 id="_custom_sink"><a class="anchor" href="#_custom_sink"></a>Custom Sink</h4>
 <div class="paragraph">
 <p>A custom sink is your own implementation of the Sink interface. A custom
@@ -4604,6 +4624,13 @@ a1.channels.c1.byteCapacity = 800000</code></pre>
 </div>
 </div>
 </div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_jdbc_channel"><a class="anchor" href="#_jdbc_channel"></a>JDBC Channel</h4>
+<div class="paragraph">
+<p>This content is provided by the <a href="/flume/2.x/jdbc/index.html">Flume JDBC</a> module.
+See <a href="/flume/2.x/jdbc/user-guide.html#jdbc-channel">JDBC Channel</a> in the Flume JDBC documentation.</p>
 </div>
 </div>
 <div class="sect3">
@@ -9444,6 +9471,12 @@ See <a href="/flume/2.x/rpc/user-guide.html#avro-compatibility">Avro compatibili
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">jdbc</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-jdbc">logging-flume-jdbc</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.jdbc.JdbcChannel</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">file</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.file.FileChannel</p></td>
@@ -9894,33 +9927,6 @@ volunteers come forward who will maintain them.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-thrift">logging-flume-thrift</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Retired</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Unmaintained dependency</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect3">
-<h4 id="_retired_channels"><a class="anchor" href="#_retired_channels"></a>Retired Channels</h4>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Component</th>
-<th class="tableblock halign-left valign-top">GitHub Repo</th>
-<th class="tableblock halign-left valign-top">Status</th>
-<th class="tableblock halign-left valign-top">Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">JDBC</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-jdbc">logging-flume-jdbc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dormant</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">No Flume Committer Support</p></td>
 </tr>
 </tbody>
 </table>
