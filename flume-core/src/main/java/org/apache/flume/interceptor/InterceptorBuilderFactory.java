@@ -20,8 +20,8 @@ import aQute.bnd.annotation.Cardinality;
 import aQute.bnd.annotation.Resolution;
 import aQute.bnd.annotation.spi.ServiceConsumer;
 import org.apache.flume.interceptor.Interceptor.Builder;
-import org.apache.flume.spi.ComponentRegistry;
 import org.apache.flume.spi.InterceptorProvider;
+import org.apache.flume.spi.internal.ComponentRegistry;
 
 /**
  * Factory used to instantiate interceptor builders.

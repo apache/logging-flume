@@ -21,8 +21,8 @@ import aQute.bnd.annotation.Resolution;
 import aQute.bnd.annotation.spi.ServiceConsumer;
 import com.google.common.base.Preconditions;
 import org.apache.flume.Context;
-import org.apache.flume.spi.ComponentRegistry;
 import org.apache.flume.spi.PathManagerProvider;
+import org.apache.flume.spi.internal.ComponentRegistry;
 
 /**
  * Create PathManager instances.

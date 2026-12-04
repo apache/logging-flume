@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.spi;
+package org.apache.flume.spi.internal;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
@@ -23,6 +23,8 @@ import static org.junit.Assert.assertTrue;
 import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 import org.apache.flume.FlumeException;
+import org.apache.flume.spi.AbstractComponentProvider;
+import org.apache.flume.spi.ComponentProvider;
 import org.junit.Test;
 
 public class TestComponentRegistry {

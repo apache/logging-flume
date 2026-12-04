@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.spi;
+package org.apache.flume.spi.internal;
 
 import java.lang.reflect.Constructor;
 import java.util.Collections;
@@ -30,6 +30,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.apache.flume.FlumeException;
+import org.apache.flume.spi.ComponentProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -41,7 +42,7 @@ import org.apache.logging.log4j.Logger;
  * or the fully qualified name of a component class with a public no-argument constructor.
  * Only the latter are created through reflection.
  *
- * @param <P> the service interface of the component kind, such as {@link SourceProvider}.
+ * @param <P> the service interface of the component kind, such as {@link org.apache.flume.spi.SourceProvider}.
  * @param <T> the class all components of this kind extend.
  */
 public final class ComponentRegistry<P, T> {
@@ -78,7 +79,7 @@ public final class ComponentRegistry<P, T> {
     /**
      * Creates a registry for a provider interface that extends {@link ComponentProvider}.
      *
-     * @param providerType the service interface of this component kind, such as {@link SourceProvider}.
+     * @param providerType the service interface of this component kind, such as {@link org.apache.flume.spi.SourceProvider}.
      * @param providerOf creates a provider from a name and a component factory, such as {@link SourceProvider#of}.
      * @param componentType the class all components of this kind extend.
      * @param kind a human-readable name of the component kind, used in error messages.

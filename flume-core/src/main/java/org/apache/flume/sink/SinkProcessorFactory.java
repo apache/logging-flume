@@ -29,8 +29,8 @@ import org.apache.flume.conf.ComponentConfiguration;
 import org.apache.flume.conf.ComponentWithClassName;
 import org.apache.flume.conf.Configurables;
 import org.apache.flume.conf.sink.SinkProcessorType;
-import org.apache.flume.spi.ComponentRegistry;
 import org.apache.flume.spi.SinkProcessorProvider;
+import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

@@ -30,7 +30,7 @@ import org.apache.flume.conf.Configurables;
 import org.apache.flume.conf.channel.ChannelSelectorConfiguration;
 import org.apache.flume.conf.channel.ChannelSelectorType;
 import org.apache.flume.spi.ChannelSelectorProvider;
-import org.apache.flume.spi.ComponentRegistry;
+import org.apache.flume.spi.internal.ComponentRegistry;
 
 @ServiceConsumer(
         value = ChannelSelectorProvider.class,

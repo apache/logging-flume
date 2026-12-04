@@ -24,7 +24,7 @@ import org.apache.flume.FlumeException;
 import org.apache.flume.conf.configfilter.ConfigFilterType;
 import org.apache.flume.configfilter.ConfigFilter;
 import org.apache.flume.configfilter.ConfigFilterProvider;
-import org.apache.flume.spi.ComponentRegistry;
+import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

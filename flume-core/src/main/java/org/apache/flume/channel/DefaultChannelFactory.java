@@ -26,7 +26,7 @@ import org.apache.flume.FlumeException;
 import org.apache.flume.conf.ComponentWithClassName;
 import org.apache.flume.conf.channel.ChannelType;
 import org.apache.flume.spi.ChannelProvider;
-import org.apache.flume.spi.ComponentRegistry;
+import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

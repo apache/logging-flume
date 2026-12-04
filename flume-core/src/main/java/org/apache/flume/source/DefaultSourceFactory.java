@@ -25,8 +25,8 @@ import org.apache.flume.Source;
 import org.apache.flume.SourceFactory;
 import org.apache.flume.conf.ComponentWithClassName;
 import org.apache.flume.conf.source.SourceType;
-import org.apache.flume.spi.ComponentRegistry;
 import org.apache.flume.spi.SourceProvider;
+import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

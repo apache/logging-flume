@@ -25,8 +25,8 @@ import java.util.Locale;
 import org.apache.flume.Context;
 import org.apache.flume.annotations.InterfaceAudience;
 import org.apache.flume.annotations.InterfaceStability;
-import org.apache.flume.spi.ComponentRegistry;
 import org.apache.flume.spi.EventSerializerProvider;
+import org.apache.flume.spi.internal.ComponentRegistry;
 
 @InterfaceAudience.Private
 @InterfaceStability.Stable
