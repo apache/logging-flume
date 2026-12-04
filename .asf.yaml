@@ -27,7 +27,7 @@ notifications:
   pullrequests_bot_dependabot: robots@logging.apache.org
   discussions: dev@logging.apache.org
 github:
-  description: "Apache Flume is a distributed, reliable, and available service for efficiently collecting, aggregating, and moving large amounts of log-like data"
+  description: "Apache Flume is a distributed, reliable, and available system for efficiently collecting, aggregating and moving large amounts of log data from many different sources to a centralized data store."
   homepage: https://flume.apache.org/
   labels:
     - apache
