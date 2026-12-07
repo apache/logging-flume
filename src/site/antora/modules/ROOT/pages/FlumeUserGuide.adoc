@@ -178,7 +178,7 @@ into a jar. The Maven pom.xml should include the repack-maven-plugin configured 
 The agent would be started fro mthe command line using something like:
 
 ....
-$ java -n $agent_name -u classpath:///conf/flume-conf.properties -jar flume-custom-1.0.0.jar.
+$ java -jar flume-custom-1.0.0.jar -n $agent_name -u classpath:///conf/flume-conf.properties .
 ....
 
 which will start a custom agent.
@@ -294,7 +294,7 @@ Given this configuration file and presuming a flume is created that contains tho
 we can start Flume as follows:
 
 ....
-$ java --conf conf --conf-file example.conf --name a1 -jar flume-logger-1.0.0.jar
+$ java -jar flume-logger-1.0.0.jar --conf conf --conf-file example.conf --name a1
 ....
 
 From a separate terminal, we can then telnet port 44444 and send Flume an event:
@@ -348,7 +348,7 @@ configurations will be processed before any of the --conf-file configurations ar
 For example, a configuration of:
 
 ....
-$ java --conf conf --conf-file example.conf --conf-uri http://localhost:80/flume.conf --conf-uri http://localhost:80/override.conf --name a1 -jar myflume-1.0.0.jar
+$ java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --conf-uri http://localhost:80/flume.conf --conf-uri http://localhost:80/override.conf --name a1
 ....
 
 will cause flume.conf to be read first, override.conf to be merged with it and finally example.conf would be
@@ -382,7 +382,7 @@ class using the default set of Lookups along with a lookup that uses the configu
 source for replacement values.
 
 For example::::
-  $ NC++_++PORT=44444 java --conf conf --conf-file example.conf --name a1 -jar myflume-1.0.0.jar
+  $ NC++_++PORT=44444 java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1
 
 Note the above is just an example, environment variables can be configured in other ways, including being set in [.title-ref]#conf/flume-env.sh#.
 
@@ -399,7 +399,7 @@ a1.sources.r1.channels = c1
 could be used and the startup command could be:
 
 ....
-$ java--conf conf --conf-file example.conf --name a1 -DNC_PORT=44444 -jar myflume-1.0.0.jar
+$ java -DNC_PORT=44444 -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1
 ....
 
 Furthermore, because multiple configuration files are allowed the first file could contain:
@@ -421,7 +421,7 @@ NC_PORT = 44444
 In this case the startup command could be:
 
 ....
-$ java --conf conf --conf-file example.conf --conf-file override.conf --name a1 -jar myflume-1.0.0.jar
+$ java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --conf-file override.conf --name a1
 ....
 
 Note that the method for specifying environment variables as was done in prior versions will stil work
@@ -469,7 +469,7 @@ DEBUG or TRACE to make event-specific logging appear in the Flume logs.
 Here is an example of enabling both configuration logging and raw data logging:
 
 ....
-$ java --conf conf --conf-file example.conf --name a1 -Dorg.apache.flume.log.printconfig=true -Dorg.apache.flume.log.rawdata=true -jar myflume-1.0.0.jar
+$ java -Dorg.apache.flume.log.printconfig=true -Dorg.apache.flume.log.rawdata=true -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1
 ....
 
 *Note*: The above section does NOT apply when configuring via Spring Boot.
@@ -5857,16 +5857,18 @@ It also supports pluggable serializers for formatting the match groups before ad
 |*type* |-- |The component type name has to be `regex++_++extractor`
 |*regex* |-- |Regular expression for matching against events
 |*serializers* |-- |Space-separated list of serializers for mapping matches to header names and serializing their
-values. (See example below)
-Flume provides built-in support for the following serializers:
-`org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer`
-`org.apache.flume.interceptor.RegexExtractorInterceptorMillisSerializer`
-|serializers.++<++s1++>++.type |default |Must be `default` (org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer),
-`org.apache.flume.interceptor.RegexExtractorInterceptorMillisSerializer`,
-or the FQCN of a custom class that implements `org.apache.flume.interceptor.RegexExtractorInterceptorSerializer`
+values. (See the built-in serializers and the example below)
+|serializers.++<++s1++>++.type |default |`default` for the pass-through serializer, or the fully qualified class name of
+a serializer, either a built-in one or a custom class that implements the serializer interface
 |serializers.++<++s1++>++.*name* |-- |
 |serializers.++*++ |-- |Serializer-specific properties
 |===
+
+Flume provides the following built-in serializers. Custom serializers must implement
+`org.apache.flume.interceptor.RegexExtractorInterceptorSerializer`.
+
+* `org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer` (`default`)
+* `org.apache.flume.interceptor.RegexExtractorInterceptorMillisSerializer`
 
 The serializers are used to map the matches to a header name and a formatted header value; by default, you only need to specify
 the header name and the default `org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer` will be used.
@@ -6445,20 +6447,26 @@ the fully qualified name of the component class or a short type name registered 
 provider. Providers are discovered with `java.util.ServiceLoader`, so registering one lets
 users of your component write `type = mysource` instead of `type = com.example.flume.MySource`.
 
-Each kind of component has its own provider interface:
+Each kind of component has its own provider interface. To make the table below easier to read
+only the class names are listed. The provider interfaces are in the
+`org.apache.flume.spi` package, except `ConfigFilterProvider`, which is in
+`org.apache.flume.configfilter` along with `ConfigFilter`. `Source`, `Channel`, `Sink`,
+`SinkProcessor`, and `ChannelSelector` are in `org.apache.flume`, `Interceptor` is in
+`org.apache.flume.interceptor`, and `EventSerializer` and `EventDeserializer` are in
+`org.apache.flume.serialization`.
 
 [cols="1,2,2",options="header"]
 |===
 |Component |Provider interface |Component class
-|Source |`org.apache.flume.spi.SourceProvider` |`org.apache.flume.Source`
-|Channel |`org.apache.flume.spi.ChannelProvider` |`org.apache.flume.Channel`
-|Sink |`org.apache.flume.spi.SinkProvider` |`org.apache.flume.Sink`
-|Sink Processor |`org.apache.flume.spi.SinkProcessorProvider` |`org.apache.flume.SinkProcessor`
-|Channel Selector |`org.apache.flume.spi.ChannelSelectorProvider` |`org.apache.flume.ChannelSelector`
-|Interceptor |`org.apache.flume.spi.InterceptorProvider` |`org.apache.flume.interceptor.Interceptor.Builder`
-|Event Serializer |`org.apache.flume.spi.EventSerializerProvider` |`org.apache.flume.serialization.EventSerializer.Builder`
-|Event Deserializer |`org.apache.flume.spi.EventDeserializerProvider` |`org.apache.flume.serialization.EventDeserializer.Builder`
-|Config Filter |`org.apache.flume.configfilter.ConfigFilterProvider` |`org.apache.flume.configfilter.ConfigFilter`
+|Source |`SourceProvider` |`Source`
+|Channel |`ChannelProvider` |`Channel`
+|Sink |`SinkProvider` |`Sink`
+|Sink Processor |`SinkProcessorProvider` |`SinkProcessor`
+|Channel Selector |`ChannelSelectorProvider` |`ChannelSelector`
+|Interceptor |`InterceptorProvider` |`Interceptor.Builder`
+|Event Serializer |`EventSerializerProvider` |`EventSerializer.Builder`
+|Event Deserializer |`EventDeserializerProvider` |`EventDeserializer.Builder`
+|Config Filter |`ConfigFilterProvider` |`ConfigFilter`
 |===
 
 A provider returns the type name with `getName()` and the component class with
@@ -6583,7 +6591,7 @@ source code of the components.
 
 [width="95%",cols="28%,18%,15%,11%,11%,9%,8%",]
 |===
-| |SequenceGenerator |SpoolDirectory |SyslogTcp |SyslogUDP |Taildir |Thrift
+| |Sequence Generator |Spool Directory |Syslog Tcp |Syslog UDP |Taildir |Thrift
 |AppendAcceptedCount | | | | | |x
 |AppendBatchAcceptedCount |x |x | | |x |x
 |AppendBatchReceivedCount | |x | | |x |x
@@ -6623,7 +6631,7 @@ not treated as failures either, so they do not cause the batch to be rolled back
 
 [width="95%",cols="38%,7%,8%,9%,19%,19%",]
 |===
-| |File |Kafka |Memory |PseudoTxnMemory |SpillableMemory
+| |File |Kafka |Memory |Pseudo Txn Memory |Spillable Memory
 |ChannelCapacity |x | |x | |x
 |ChannelSize |x | |x |x |x
 |CheckpointBackupWriteErrorCount |x | | | |
@@ -7047,57 +7055,109 @@ See link:/flume/2.x/rpc/user-guide.html#avro-compatibility[Avro compatibility] i
 
 == Component Summary
 
-[cols=",,,",options="header",]
+Implementation classes are listed relative to the `org.apache.flume` package. For example,
+`channel.MemoryChannel` is `org.apache.flume.channel.MemoryChannel`.
+
+.`org.apache.flume.Channel`
+[cols="1,1,2",options="header"]
 |===
-|Component Interface |Type Alias |Repository |Implementation Class
-|org.apache.flume.Channel |memory |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.MemoryChannel
-//|org.apache.flume.Channel |jdbc |https://github.com/apache/logging-flume-jdbc[logging-flume-jdbc] |org.apache.flume.channel.jdbc.JdbcChannel
-|org.apache.flume.Channel |file |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.file.FileChannel
-|org.apache.flume.Channel |-- |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.PseudoTxnMemoryChannel
-|org.apache.flume.Channel |spillablememory |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.spillable.SpillableMemoryChannel
-|org.apache.flume.Channel |kafka |https://github.com/apache/logging-flume-kafka[logging-flume-kafka] |org.apache.flume.channel.kafka.KafkaChannel
-|org.apache.flume.Source |avro |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |org.apache.flume.source.avro.AvroSource
-|org.apache.flume.Source |netcat |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.NetcatSource
-|org.apache.flume.Source |netcatudp |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.netcat.NetcatUdpSource
-|org.apache.flume.Source |seq |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.SequenceGeneratorSource
-|org.apache.flume.Source |exec |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.ExecSource
-|org.apache.flume.Source |syslogtcp |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.syslog.SyslogTcpSource
-|org.apache.flume.Source |multiport++_++syslogtcp |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.syslog.MultiportSyslogTCPSource
-|org.apache.flume.Source |syslogudp |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.syslog.SyslogUDPSource
-|org.apache.flume.Source |spooldir |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |org.apache.flume.source.spooldir.SpoolDirectorySource
-|org.apache.flume.Source |taildir |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.source.taildir.TaildirSource
-|org.apache.flume.Source |http |https://github.com/apache/logging-flume-http[logging-flume-http] |org.apache.flume.http.source.HTTPSource
-|org.apache.flume.Source |thrift |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |org.apache.flume.source.thrift.ThriftSource
-|org.apache.flume.Source |jms |https://github.com/apache/logging-flume-jms[logging-flume-jms] |org.apache.flume.source.jms.JMSSource
-|org.apache.flume.Source |kafka |https://github.com/apache/logging-flume-kafka[logging-flume-kafka] |org.apache.flume.source.kafka.KafkaSource
-|org.apache.flume.Sink |null |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.sink.NullSink
-|org.apache.flume.Sink |logger |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.sink.LoggerSink
-|org.apache.flume.Sink |avro |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |org.apache.flume.sink.avro.AvroSink
-|org.apache.flume.Sink |file++_++roll |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.sink.RollingFileSink
-//|org.apache.flume.Sink |irc |https://github.com/apache/logging-flume-irc[logging-flume-irc] |org.apache.flume.sink.irc.IRCSink
-|org.apache.flume.Sink |thrift |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |org.apache.flume.sink.thrift.ThriftSink
-|org.apache.flume.Sink |mongodb |https://github.com/apache/logging-flume-mongodb[logging-flume-mongodb] |org.apache.flume.sink.mongodb.MongoDbSink
-|org.apache.flume.Sink |http |https://github.com/apache/logging-flume-http[logging-flume-http] |org.apache.flume.http.sink.HttpSink
-|org.apache.flume.Sink |kafka |https://github.com/apache/logging-flume-kafka[logging-flume-kafka] |org.apache.flume.sink.kafka.KafkaSink
-|org.apache.flume.ChannelSelector |replicating |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.ReplicatingChannelSelector
-|org.apache.flume.ChannelSelector |multiplexing |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.MultiplexingChannelSelector
-|org.apache.flume.ChannelSelector |load++_++balancing |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.LoadBalancingChannelSelector
-|org.apache.flume.ChannelSelector |routable++_++proxy |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.RoutableProxyChannelSelector
-|org.apache.flume.SinkProcessor |default |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.sink.DefaultSinkProcessor
-|org.apache.flume.SinkProcessor |failover |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.sink.FailoverSinkProcessor
-|org.apache.flume.SinkProcessor |load++_++balance |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.sink.LoadBalancingSinkProcessor
-|org.apache.flume.interceptor.Interceptor |timestamp |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.TimestampInterceptor$Builder
-|org.apache.flume.interceptor.Interceptor |host |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.HostInterceptor$Builder
-|org.apache.flume.interceptor.Interceptor |static |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.StaticInterceptor$Builder
-|org.apache.flume.interceptor.Interceptor |regex++_++filter |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.RegexFilteringInterceptor$Builder
-|org.apache.flume.interceptor.Interceptor |regex++_++extractor |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.RegexExtractorInterceptor$Builder
-|org.apache.flume.interceptor.Interceptor |search++_++replace |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.SearchAndReplaceInterceptor$Builder
-|org.apache.flume.interceptor.Interceptor |remove++_++header |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.interceptor.RemoveHeaderInterceptor$Builder
-|org.apache.flume.channel.file.encryption.KeyProvider$Builder |jceksfile |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.file.encryption.JCEFileKeyProvider
-|org.apache.flume.channel.file.encryption.CipherProvider |aesctrnopadding |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.channel.file.encryption.AESCTRNoPaddingProvider
-|org.apache.flume.serialization.EventSerializer$Builder |text |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.serialization.BodyTextEventSerializer$Builder
-|org.apache.flume.serialization.EventSerializer$Builder |header++_++and++_++text |https://github.com/apache/logging-flume[logging-flume] |org.apache.flume.serialization.HeaderAndBodyTextEventSerializer$Builder
-|org.apache.flume.serialization.EventSerializer$Builder |avro++_++event |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |org.apache.flume.serialization.avro.FlumeEventAvroEventSerializer$Builder
+|Type Alias |Repository |Implementation Class
+|memory |https://github.com/apache/logging-flume[logging-flume] |channel.MemoryChannel
+//|jdbc |https://github.com/apache/logging-flume-jdbc[logging-flume-jdbc] |channel.jdbc.JdbcChannel
+|file |https://github.com/apache/logging-flume[logging-flume] |channel.file.FileChannel
+|-- |https://github.com/apache/logging-flume[logging-flume] |channel.PseudoTxnMemoryChannel
+|spillablememory |https://github.com/apache/logging-flume[logging-flume] |channel.spillable.SpillableMemoryChannel
+|kafka |https://github.com/apache/logging-flume-kafka[logging-flume-kafka] |channel.kafka.KafkaChannel
+|===
+
+.`org.apache.flume.Source`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|avro |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |source.avro.AvroSource
+|netcat |https://github.com/apache/logging-flume[logging-flume] |source.NetcatSource
+|netcatudp |https://github.com/apache/logging-flume[logging-flume] |source.netcat.NetcatUdpSource
+|seq |https://github.com/apache/logging-flume[logging-flume] |source.SequenceGeneratorSource
+|exec |https://github.com/apache/logging-flume[logging-flume] |source.ExecSource
+|syslogtcp |https://github.com/apache/logging-flume[logging-flume] |source.syslog.SyslogTcpSource
+|multiport++_++syslogtcp |https://github.com/apache/logging-flume[logging-flume] |source.syslog.MultiportSyslogTCPSource
+|syslogudp |https://github.com/apache/logging-flume[logging-flume] |source.syslog.SyslogUDPSource
+|spooldir |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |source.spooldir.SpoolDirectorySource
+|taildir |https://github.com/apache/logging-flume[logging-flume] |source.taildir.TaildirSource
+|http |https://github.com/apache/logging-flume-http[logging-flume-http] |http.source.HTTPSource
+|thrift |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |source.thrift.ThriftSource
+|jms |https://github.com/apache/logging-flume-jms[logging-flume-jms] |source.jms.JMSSource
+|kafka |https://github.com/apache/logging-flume-kafka[logging-flume-kafka] |source.kafka.KafkaSource
+|===
+
+.`org.apache.flume.Sink`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|null |https://github.com/apache/logging-flume[logging-flume] |sink.NullSink
+|logger |https://github.com/apache/logging-flume[logging-flume] |sink.LoggerSink
+|avro |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |sink.avro.AvroSink
+|file++_++roll |https://github.com/apache/logging-flume[logging-flume] |sink.RollingFileSink
+//|irc |https://github.com/apache/logging-flume-irc[logging-flume-irc] |sink.irc.IRCSink
+|thrift |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |sink.thrift.ThriftSink
+|mongodb |https://github.com/apache/logging-flume-mongodb[logging-flume-mongodb] |sink.mongodb.MongoDbSink
+|http |https://github.com/apache/logging-flume-http[logging-flume-http] |http.sink.HttpSink
+|kafka |https://github.com/apache/logging-flume-kafka[logging-flume-kafka] |sink.kafka.KafkaSink
+|===
+
+.`org.apache.flume.ChannelSelector`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|replicating |https://github.com/apache/logging-flume[logging-flume] |channel.ReplicatingChannelSelector
+|multiplexing |https://github.com/apache/logging-flume[logging-flume] |channel.MultiplexingChannelSelector
+|load++_++balancing |https://github.com/apache/logging-flume[logging-flume] |channel.LoadBalancingChannelSelector
+|routable++_++proxy |https://github.com/apache/logging-flume[logging-flume] |channel.RoutableProxyChannelSelector
+|===
+
+.`org.apache.flume.SinkProcessor`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|default |https://github.com/apache/logging-flume[logging-flume] |sink.DefaultSinkProcessor
+|failover |https://github.com/apache/logging-flume[logging-flume] |sink.FailoverSinkProcessor
+|load++_++balance |https://github.com/apache/logging-flume[logging-flume] |sink.LoadBalancingSinkProcessor
+|===
+
+.`org.apache.flume.interceptor.Interceptor`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|timestamp |https://github.com/apache/logging-flume[logging-flume] |interceptor.TimestampInterceptor$Builder
+|host |https://github.com/apache/logging-flume[logging-flume] |interceptor.HostInterceptor$Builder
+|static |https://github.com/apache/logging-flume[logging-flume] |interceptor.StaticInterceptor$Builder
+|regex++_++filter |https://github.com/apache/logging-flume[logging-flume] |interceptor.RegexFilteringInterceptor$Builder
+|regex++_++extractor |https://github.com/apache/logging-flume[logging-flume] |interceptor.RegexExtractorInterceptor$Builder
+|search++_++replace |https://github.com/apache/logging-flume[logging-flume] |interceptor.SearchAndReplaceInterceptor$Builder
+|remove++_++header |https://github.com/apache/logging-flume[logging-flume] |interceptor.RemoveHeaderInterceptor$Builder
+|===
+
+.`org.apache.flume.channel.file.encryption.KeyProvider$Builder`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|jceksfile |https://github.com/apache/logging-flume[logging-flume] |channel.file.encryption.JCEFileKeyProvider
+|===
+
+.`org.apache.flume.channel.file.encryption.CipherProvider`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|aesctrnopadding |https://github.com/apache/logging-flume[logging-flume] |channel.file.encryption.AESCTRNoPaddingProvider
+|===
+
+.`org.apache.flume.serialization.EventSerializer$Builder`
+[cols="1,1,2",options="header"]
+|===
+|Type Alias |Repository |Implementation Class
+|text |https://github.com/apache/logging-flume[logging-flume] |serialization.BodyTextEventSerializer$Builder
+|header++_++and++_++text |https://github.com/apache/logging-flume[logging-flume] |serialization.HeaderAndBodyTextEventSerializer$Builder
+|avro++_++event |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |serialization.avro.FlumeEventAvroEventSerializer$Builder
 |===
 
 == Alias Conventions
@@ -7140,7 +7200,7 @@ Following is how the Zookeeper Node tree would look like for agents a1 and a2
 Once the configuration file is uploaded, start the agent with following options
 
 ____
-$ java --conf conf -z zkhost:2181,zkhost1:2181 -p /flume --name a1 -jar MyFlume.jar
+$ java -jar MyFlume.jar --conf conf -z zkhost:2181,zkhost1:2181 -p /flume --name a1
 ____
 
 [cols=",,",options="header",]
