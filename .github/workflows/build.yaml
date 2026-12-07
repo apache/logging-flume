@@ -41,6 +41,7 @@ jobs:
     with:
       java-version: 17
       site-enabled: true
+      npm-dependencies-ref: gha/v0
       # Reproducibility is checked by the `verify-reproducibility-*` jobs
       reproducibility-check-enabled: false
 

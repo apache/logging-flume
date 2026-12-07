@@ -34,3 +34,4 @@ you find using https://github.com/apache/logging-flume/issues[GitHub Flume Issue
 ====
 Issues for sub-projects should be reported in the issue tracker for their GitHub repository.
 See xref:subprojects.adoc[SubProjects] for the sub-project information.
+====
