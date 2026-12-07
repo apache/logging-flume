@@ -3712,11 +3712,12 @@ JSON::
 }
 ----
 ====
-
+////
 ==== JDBC Channel
 
 This content is provided by the link:/flume/2.x/jdbc/index.html[Flume JDBC] module.
 See link:/flume/2.x/jdbc/user-guide.html#jdbc-channel[JDBC Channel] in the Flume JDBC documentation.
+////
 
 ==== Kafka Channel
 
@@ -6683,7 +6684,9 @@ Implementation classes are listed relative to the `org.apache.flume` package. Fo
 |===
 |Type Alias |Repository |Implementation Class
 |memory |https://github.com/apache/logging-flume[logging-flume] |channel.MemoryChannel
+////
 |jdbc |https://github.com/apache/logging-flume-jdbc[logging-flume-jdbc] |channel.jdbc.JdbcChannel
+////
 |file |https://github.com/apache/logging-flume[logging-flume] |channel.file.FileChannel
 |-- |https://github.com/apache/logging-flume[logging-flume] |channel.PseudoTxnMemoryChannel
 |spillablememory |https://github.com/apache/logging-flume[logging-flume] |channel.spillable.SpillableMemoryChannel
