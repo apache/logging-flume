@@ -212,6 +212,9 @@
 <p>Restrict <code>flume-sdk</code> to the client API, so client applications no longer depend on the plugin API, which moves to <code>flume-core</code>. <code>Event</code> moves to <code>org.apache.flume.event</code>, <code>RpcClient</code> extends <code>AutoCloseable</code>, and the client API reports failures with the new unchecked <code>FlumeClientException</code> instead of <code>EventDeliveryException</code> and <code>FlumeException</code></p>
 </li>
 <li>
+<p>Component providers create the components themselves, instead of returning their class: <code>ComponentProvider.getComponentClass()</code> and <code>ConfigFilterProvider.getComponentClass()</code> are replaced by <code>create()</code>, so that registered components are created without reflection. The <code>getProvider()</code> methods of the source, sink, channel and configuration filter factories replace their <code>getClass()</code> methods. <code>ComponentRegistry</code> moves to the non-exported <code>org.apache.flume.spi.internal</code> package. Only the fully qualified class names used as <code>type</code> are still instantiated through reflection.</p>
+</li>
+<li>
 <p>Recognize the <code>load_balancing</code> channel selector type during configuration validation and stop looking up the nonexistent <code>MultiplexingChannelSelectorConfiguration</code> class for the <code>multiplexing</code> selector. The Apache Curator dependencies of <code>flume-node</code> are now optional: users loading the agent configuration from ZooKeeper must add <code>curator-framework</code> and <code>curator-recipes</code> to the classpath.</p>
 </li>
 <li>
