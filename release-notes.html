@@ -255,6 +255,9 @@
 <p>Export all non-internal packages with version <code>2.0.0</code> in the OSGi and JPMS descriptors, so that Flume modules can be used on the module path and in OSGi containers.</p>
 </li>
 <li>
+<p>Fix the validation of components whose type has no configuration class: a <code>kafka</code> channel invalidated the whole agent configuration and a <code>routable_proxy</code> channel selector removed its source.</p>
+</li>
+<li>
 <p>Stop leaking exception details in <code>HTTPSource</code> error responses (<a href="https://github.com/apache/logging-flume/pull/442">442</a>)</p>
 </li>
 <li>
@@ -299,6 +302,9 @@
 </li>
 <li>
 <p>Move the Twitter source to its own repository (<a href="https://issues.apache.org/jira/browse/FLUME-3455">FLUME-3455</a>)</p>
+</li>
+<li>
+<p>Remove the <code>SourceType</code>, <code>SinkType</code>, <code>ChannelType</code>, <code>ChannelSelectorType</code>, <code>SinkProcessorType</code>, <code>ConfigFilterType</code>, <code>InterceptorType</code>, <code>EventSerializerType</code>, <code>EventDeserializerType</code>, <code>PathManagerType</code> and <code>ChannelSelectorConfiguration.ChannelSelectorConfigurationType</code> enums and the <code>ComponentWithClassName</code> interface. The <code>type</code> aliases of components are only provided by the <code>org.apache.flume.spi</code> service providers: the <code>irc</code> and <code>asynchbase</code> sinks and the <code>hadoop</code> configuration filter must be configured with their fully qualified class name. A fully qualified class name used as <code>type</code> only receives the generic configuration validation.</p>
 </li>
 <li>
 <p>Remove the components depending on the Hadoop ecosystem: the HDFS, Hive, HBase and Kudu sinks</p>
