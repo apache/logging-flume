@@ -116,12 +116,12 @@
     <flume.baseline.groupId>${project.groupId}</flume.baseline.groupId>
     <flume.baseline.artifactId>${project.artifactId}</flume.baseline.artifactId>
 
-    <awaitility.version>4.3.0</awaitility.version>
+    <awaitility.version>4.4.0</awaitility.version>
     <curator.version>5.9.0</curator.version>
     <fest-reflect.version>1.4.1</fest-reflect.version>
     <hadoop.version>3.5.0</hadoop.version>
     <junit.version>4.13.2</junit.version>
-    <mockito.version>5.24.0</mockito.version>
+    <mockito.version>5.25.0</mockito.version>
     <mvn-checksum-plugin.version>1.11</mvn-checksum-plugin.version>
     <mvn-pmd-plugin.version>3.28.0</mvn-pmd-plugin.version>
     <osgi.annotation.bundle.version>2.0.0</osgi.annotation.bundle.version>
@@ -316,7 +316,7 @@
       <dependency>
         <groupId>com.google.errorprone</groupId>
         <artifactId>error_prone_annotations</artifactId>
-        <version>2.51.0</version>
+        <version>2.53.0</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
