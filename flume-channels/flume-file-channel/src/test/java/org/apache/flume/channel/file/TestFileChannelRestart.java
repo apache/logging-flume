@@ -696,6 +696,10 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         overrides.put(FileChannelConfiguration.DATA_DIRS, dataDir.getAbsolutePath());
         overrides.put(FileChannelConfiguration.USE_DUAL_CHECKPOINTS, "true");
         overrides.put(FileChannelConfiguration.COMPRESS_BACKUP_CHECKPOINT, String.valueOf(compressedBackup));
+        // The data files only record the last two checkpoints. A checkpoint on close would succeed whenever
+        // the backup of the last forced checkpoint has already finished, and would push the checkpoint
+        // restored below out of the data file metadata, forcing a full replay.
+        overrides.put(FileChannelConfiguration.CHKPT_ONCLOSE, "false");
         channel = createFileChannel(overrides);
         channel.start();
         Assert.assertTrue(channel.isOpen());
