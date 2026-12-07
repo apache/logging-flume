@@ -7,11 +7,11 @@
     <link rel="canonical" href="https://logging.apache.org/flume/2.x/FlumeUserGuide.html">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="./_/css/site.css">
-<link rel="icon" href="./_/../_images/favicon.ico" type="image/x-icon">
+<link rel="icon" href="./_images/favicon.ico">
 <!-- `@asciidoctor/tabs` extension styles -->
 <link rel="stylesheet" href="./_/css/vendor/tabs.css">
 <style>
-  /* Swap colors of `IMPORTANT` and `WARNING` blocks */ 
+  /* Swap colors of `IMPORTANT` and `WARNING` blocks */
   .doc .admonitionblock.important .icon { background-color: #f70; }
   .doc .admonitionblock.warning .icon { background-color: #e40046; }
   /* Default `h4`, `h5`, and `h6` are smaller than the normal text, fix header font sizing: */
@@ -43,7 +43,7 @@
   .active { color: #28A745; }
   .eom { color: #FFC107; }
   .eol { color: #DC3545; }
-  /* Top navigation bar: match the navy edge of the Flume logo badge */
+  /* Top navigation bar colors */
   @media screen {
     .navbar { background: #0e2252; }
     .navbar-end .navbar-item.has-dropdown:hover .navbar-link,
@@ -58,7 +58,7 @@
     <div class="navbar-brand">
       <div class="navbar-item" style="display: flex; flex-wrap: nowrap; align-items: center;">
         <span style="font-weight: 600; margin-right: 0.5rem;">Flume</span>
-        <img src="./_/../_images/flume-logo.png" alt="Apache Flume" style="height: 3rem; width: auto;"/>
+        <img src="./_images/flume-logo.png" alt="Apache Flume" style="height: 3rem; width: auto;"/>
       </div>
     </div>
     <div id="topbar-nav" class="navbar-menu">
@@ -376,7 +376,7 @@ into a jar. The Maven pom.xml should include the repack-maven-plugin configured 
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ java -n $agent_name -u classpath:///conf/flume-conf.properties -jar flume-custom-1.0.0.jar.</pre>
+<pre>$ java -jar flume-custom-1.0.0.jar -n $agent_name -u classpath:///conf/flume-conf.properties .</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -517,7 +517,7 @@ we can start Flume as follows:</p>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ java --conf conf --conf-file example.conf --name a1 -jar flume-logger-1.0.0.jar</pre>
+<pre>$ java -jar flume-logger-1.0.0.jar --conf conf --conf-file example.conf --name a1</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -583,7 +583,7 @@ configurations will be processed before any of the --conf-file configurations ar
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ java --conf conf --conf-file example.conf --conf-uri http://localhost:80/flume.conf --conf-uri http://localhost:80/override.conf --name a1 -jar myflume-1.0.0.jar</pre>
+<pre>$ java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --conf-uri http://localhost:80/flume.conf --conf-uri http://localhost:80/override.conf --name a1</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -628,7 +628,7 @@ source for replacement values.</p>
 <dl>
 <dt class="hdlist1">For example</dt>
 <dd>
-<p>$ NC_PORT=44444 java --conf conf --conf-file example.conf --name a1 -jar myflume-1.0.0.jar</p>
+<p>$ NC_PORT=44444 java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1</p>
 </dd>
 </dl>
 </div>
@@ -652,7 +652,7 @@ a1.sources.r1.channels = c1</pre>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ java--conf conf --conf-file example.conf --name a1 -DNC_PORT=44444 -jar myflume-1.0.0.jar</pre>
+<pre>$ java -DNC_PORT=44444 -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -680,7 +680,7 @@ a1.sources.r1.channels = c1</pre>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ java --conf conf --conf-file example.conf --conf-file override.conf --name a1 -jar myflume-1.0.0.jar</pre>
+<pre>$ java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --conf-file override.conf --name a1</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -740,7 +740,7 @@ DEBUG or TRACE to make event-specific logging appear in the Flume logs.</p>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ java --conf conf --conf-file example.conf --name a1 -Dorg.apache.flume.log.printconfig=true -Dorg.apache.flume.log.rawdata=true -jar myflume-1.0.0.jar</pre>
+<pre>$ java -Dorg.apache.flume.log.printconfig=true -Dorg.apache.flume.log.rawdata=true -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -4627,13 +4627,6 @@ a1.channels.c1.byteCapacity = 800000</code></pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_jdbc_channel"><a class="anchor" href="#_jdbc_channel"></a>JDBC Channel</h4>
-<div class="paragraph">
-<p>This content is provided by the <a href="/flume/2.x/jdbc/index.html">Flume JDBC</a> module.
-See <a href="/flume/2.x/jdbc/user-guide.html#jdbc-channel">JDBC Channel</a> in the Flume JDBC documentation.</p>
-</div>
-</div>
-<div class="sect3">
 <h4 id="_kafka_channel"><a class="anchor" href="#_kafka_channel"></a>Kafka Channel</h4>
 <div class="paragraph">
 <p>This content is provided by the <a href="/flume/2.x/kafka/index.html">Flume Kafka</a> module.
@@ -7474,17 +7467,13 @@ It also supports pluggable serializers for formatting the match groups before ad
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>serializers</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Space-separated list of serializers for mapping matches to header names and serializing their
-values. (See example below)
-Flume provides built-in support for the following serializers:
-<code>org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer</code>
-<code>org.apache.flume.interceptor.RegexExtractorInterceptorMillisSerializer</code></p></td>
+values. (See the built-in serializers and the example below)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">serializers.&lt;s1&gt;.type</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">default</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Must be <code>default</code> (org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer),
-<code>org.apache.flume.interceptor.RegexExtractorInterceptorMillisSerializer</code>,
-or the FQCN of a custom class that implements <code>org.apache.flume.interceptor.RegexExtractorInterceptorSerializer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>default</code> for the pass-through serializer, or the fully qualified class name of
+a serializer, either a built-in one or a custom class that implements the serializer interface</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">serializers.&lt;s1&gt;.<strong>name</strong></p></td>
@@ -7498,6 +7487,20 @@ or the FQCN of a custom class that implements <code>org.apache.flume.interceptor
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>Flume provides the following built-in serializers. Custom serializers must implement
+<code>org.apache.flume.interceptor.RegexExtractorInterceptorSerializer</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer</code> (<code>default</code>)</p>
+</li>
+<li>
+<p><code>org.apache.flume.interceptor.RegexExtractorInterceptorMillisSerializer</code></p>
+</li>
+</ul>
+</div>
 <div class="paragraph">
 <p>The serializers are used to map the matches to a header name and a formatted header value; by default, you only need to specify
 the header name and the default <code>org.apache.flume.interceptor.RegexExtractorInterceptorPassThroughSerializer</code> will be used.
@@ -8185,7 +8188,10 @@ provider. Providers are discovered with <code>java.util.ServiceLoader</code>, so
 users of your component write <code>type = mysource</code> instead of <code>type = com.example.flume.MySource</code>.</p>
 </div>
 <div class="paragraph">
-<p>Each kind of component has its own provider interface:</p>
+<p>Each kind of component has its own provider interface. To make the table below easier to read
+only the class names are listed. The provider interfaces are in the
+<code>org.apache.flume.spi</code> package, except <code>ConfigFilterProvider</code>, which is in
+<code>org.apache.flume.configfilter</code> along with <code>ConfigFilter</code>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -8203,48 +8209,48 @@ users of your component write <code>type = mysource</code> instead of <code>type
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Source</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.SourceProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.Source</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SourceProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Source</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Channel</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.ChannelProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.Channel</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChannelProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Channel</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sink</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.SinkProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.Sink</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SinkProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Sink</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sink Processor</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.SinkProcessorProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.SinkProcessor</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SinkProcessorProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SinkProcessor</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Channel Selector</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.ChannelSelectorProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.ChannelSelector</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChannelSelectorProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChannelSelector</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Interceptor</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.InterceptorProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.interceptor.Interceptor.Builder</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>InterceptorProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Interceptor.Builder</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Event Serializer</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.EventSerializerProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.serialization.EventSerializer.Builder</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EventSerializerProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EventSerializer.Builder</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Event Deserializer</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.spi.EventDeserializerProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.serialization.EventDeserializer.Builder</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EventDeserializerProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EventDeserializer.Builder</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Config Filter</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.configfilter.ConfigFilterProvider</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.apache.flume.configfilter.ConfigFilter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigFilterProvider</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ConfigFilter</code></p></td>
 </tr>
 </tbody>
 </table>
@@ -8499,10 +8505,10 @@ source code of the components.</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">SequenceGenerator</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">SpoolDirectory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">SyslogTcp</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">SyslogUDP</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sequence Generator</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spool Directory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Syslog Tcp</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Syslog UDP</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Taildir</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Thrift</p></td>
 </tr>
@@ -8724,8 +8730,8 @@ not treated as failures either, so they do not cause the batch to be rolled back
 <td class="tableblock halign-left valign-top"><p class="tableblock">File</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Kafka</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Memory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">PseudoTxnMemory</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">SpillableMemory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pseudo Txn Memory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Spillable Memory</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">ChannelCapacity</p></td>
@@ -9447,16 +9453,19 @@ See <a href="/flume/2.x/rpc/user-guide.html#avro-compatibility">Avro compatibili
 <div class="sect1">
 <h2 id="_component_summary"><a class="anchor" href="#_component_summary"></a>Component Summary</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>Implementation classes are listed relative to the <code>org.apache.flume</code> package. For example,
+<code>channel.MemoryChannel</code> is <code>org.apache.flume.channel.MemoryChannel</code>.</p>
+</div>
 <table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. <code>org.apache.flume.Channel</code></caption>
 <colgroup>
 <col style="width: 25%;">
 <col style="width: 25%;">
-<col style="width: 25%;">
-<col style="width: 25%;">
+<col style="width: 50%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Component Interface</th>
 <th class="tableblock halign-left valign-top">Type Alias</th>
 <th class="tableblock halign-left valign-top">Repository</th>
 <th class="tableblock halign-left valign-top">Implementation Class</th>
@@ -9464,286 +9473,377 @@ See <a href="/flume/2.x/rpc/user-guide.html#avro-compatibility">Avro compatibili
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">memory</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.MemoryChannel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.MemoryChannel
+////</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">jdbc</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-jdbc">logging-flume-jdbc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.jdbc.JdbcChannel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.jdbc.JdbcChannel
+////</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">file</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.file.FileChannel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.file.FileChannel</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.PseudoTxnMemoryChannel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.PseudoTxnMemoryChannel</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">spillablememory</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.spillable.SpillableMemoryChannel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.spillable.SpillableMemoryChannel</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Channel</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">kafka</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-kafka">logging-flume-kafka</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.kafka.KafkaChannel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.kafka.KafkaChannel</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. <code>org.apache.flume.Source</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">avro</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-rpc">logging-flume-rpc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.avro.AvroSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.avro.AvroSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">netcat</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.NetcatSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.NetcatSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">netcatudp</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.netcat.NetcatUdpSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.netcat.NetcatUdpSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">seq</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.SequenceGeneratorSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.SequenceGeneratorSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">exec</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.ExecSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.ExecSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">syslogtcp</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.syslog.SyslogTcpSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.syslog.SyslogTcpSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">multiport_syslogtcp</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.syslog.MultiportSyslogTCPSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.syslog.MultiportSyslogTCPSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">syslogudp</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.syslog.SyslogUDPSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.syslog.SyslogUDPSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">spooldir</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-rpc">logging-flume-rpc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.spooldir.SpoolDirectorySource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.spooldir.SpoolDirectorySource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">taildir</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.taildir.TaildirSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.taildir.TaildirSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">http</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-http">logging-flume-http</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.http.source.HTTPSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">http.source.HTTPSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">thrift</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-rpc">logging-flume-rpc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.thrift.ThriftSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.thrift.ThriftSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">jms</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-jms">logging-flume-jms</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.jms.JMSSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.jms.JMSSource</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Source</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">kafka</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-kafka">logging-flume-kafka</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.source.kafka.KafkaSource</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">source.kafka.KafkaSource</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. <code>org.apache.flume.Sink</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">null</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.NullSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.NullSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">logger</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.LoggerSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.LoggerSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">avro</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-rpc">logging-flume-rpc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.avro.AvroSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.avro.AvroSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">file_roll</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.RollingFileSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.RollingFileSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">thrift</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-rpc">logging-flume-rpc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.thrift.ThriftSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.thrift.ThriftSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">mongodb</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-mongodb">logging-flume-mongodb</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.mongodb.MongoDbSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.mongodb.MongoDbSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">http</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-http">logging-flume-http</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.http.sink.HttpSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">http.sink.HttpSink</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.Sink</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">kafka</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-kafka">logging-flume-kafka</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.kafka.KafkaSink</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.kafka.KafkaSink</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. <code>org.apache.flume.ChannelSelector</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.ChannelSelector</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">replicating</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.ReplicatingChannelSelector</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.ReplicatingChannelSelector</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.ChannelSelector</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">multiplexing</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.MultiplexingChannelSelector</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.MultiplexingChannelSelector</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.ChannelSelector</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">load_balancing</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.LoadBalancingChannelSelector</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.LoadBalancingChannelSelector</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.ChannelSelector</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">routable_proxy</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.RoutableProxyChannelSelector</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.RoutableProxyChannelSelector</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 5. <code>org.apache.flume.SinkProcessor</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.SinkProcessor</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">default</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.DefaultSinkProcessor</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.DefaultSinkProcessor</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.SinkProcessor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">failover</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.FailoverSinkProcessor</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.FailoverSinkProcessor</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.SinkProcessor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">load_balance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.sink.LoadBalancingSinkProcessor</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sink.LoadBalancingSinkProcessor</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 6. <code>org.apache.flume.interceptor.Interceptor</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">timestamp</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.TimestampInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.TimestampInterceptor$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">host</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.HostInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.HostInterceptor$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">static</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.StaticInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.StaticInterceptor$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">regex_filter</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.RegexFilteringInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.RegexFilteringInterceptor$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">regex_extractor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.RegexExtractorInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.RegexExtractorInterceptor$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">search_replace</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.SearchAndReplaceInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.SearchAndReplaceInterceptor$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.Interceptor</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">remove_header</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.interceptor.RemoveHeaderInterceptor$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">interceptor.RemoveHeaderInterceptor$Builder</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 7. <code>org.apache.flume.channel.file.encryption.KeyProvider$Builder</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.file.encryption.KeyProvider$Builder</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">jceksfile</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.file.encryption.JCEFileKeyProvider</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.file.encryption.JCEFileKeyProvider</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 8. <code>org.apache.flume.channel.file.encryption.CipherProvider</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.file.encryption.CipherProvider</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">aesctrnopadding</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.channel.file.encryption.AESCTRNoPaddingProvider</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.file.encryption.AESCTRNoPaddingProvider</p></td>
 </tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 9. <code>org.apache.flume.serialization.EventSerializer$Builder</code></caption>
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.serialization.EventSerializer$Builder</p></td>
+<th class="tableblock halign-left valign-top">Type Alias</th>
+<th class="tableblock halign-left valign-top">Repository</th>
+<th class="tableblock halign-left valign-top">Implementation Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">text</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.serialization.BodyTextEventSerializer$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">serialization.BodyTextEventSerializer$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.serialization.EventSerializer$Builder</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">header_and_text</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.serialization.HeaderAndBodyTextEventSerializer$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">serialization.HeaderAndBodyTextEventSerializer$Builder</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.serialization.EventSerializer$Builder</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">avro_event</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-rpc">logging-flume-rpc</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">org.apache.flume.serialization.avro.FlumeEventAvroEventSerializer$Builder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">serialization.avro.FlumeEventAvroEventSerializer$Builder</p></td>
 </tr>
 </tbody>
 </table>
@@ -9932,6 +10032,33 @@ volunteers come forward who will maintain them.</p>
 </table>
 </div>
 <div class="sect3">
+<h4 id="_retired_channels"><a class="anchor" href="#_retired_channels"></a>Retired Channels</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Component</th>
+<th class="tableblock halign-left valign-top">GitHub Repo</th>
+<th class="tableblock halign-left valign-top">Status</th>
+<th class="tableblock halign-left valign-top">Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">JDBC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume-jdbc">logging-flume-jdbc</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dormant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No Flume Committer Support</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
 <h4 id="_retired_sinks"><a class="anchor" href="#_retired_sinks"></a>Retired Sinks</h4>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -10043,11 +10170,11 @@ volunteers come forward who will maintain them.</p>
 <footer class="footer">
   <p>
     Copyright © 1999-2026 <a href="https://www.apache.org/">The Apache Software Foundation</a>.
-    Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache Software License, Version 2.0</a>.
+    Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
     Please read our <a href="https://privacy.apache.org/policies/privacy-policy-public.html">privacy policy</a>.
   </p>
   <p>
-    Apache, Flume, and the Apache feather logo are trademarks or registered trademarks of The Apache Software Foundation.
+    Apache, Flume, and the Apache logo are trademarks or registered trademarks of The Apache Software Foundation.
     Oracle and Java are registered trademarks of Oracle and/or its affiliates.
     Other names may be trademarks of their respective owners.
   </p>

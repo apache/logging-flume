@@ -7,11 +7,11 @@
     <link rel="canonical" href="https://logging.apache.org/flume/2.x/source.html">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="./_/css/site.css">
-<link rel="icon" href="./_/../_images/favicon.ico" type="image/x-icon">
+<link rel="icon" href="./_images/favicon.ico">
 <!-- `@asciidoctor/tabs` extension styles -->
 <link rel="stylesheet" href="./_/css/vendor/tabs.css">
 <style>
-  /* Swap colors of `IMPORTANT` and `WARNING` blocks */ 
+  /* Swap colors of `IMPORTANT` and `WARNING` blocks */
   .doc .admonitionblock.important .icon { background-color: #f70; }
   .doc .admonitionblock.warning .icon { background-color: #e40046; }
   /* Default `h4`, `h5`, and `h6` are smaller than the normal text, fix header font sizing: */
@@ -43,7 +43,7 @@
   .active { color: #28A745; }
   .eom { color: #FFC107; }
   .eol { color: #DC3545; }
-  /* Top navigation bar: match the navy edge of the Flume logo badge */
+  /* Top navigation bar colors */
   @media screen {
     .navbar { background: #0e2252; }
     .navbar-end .navbar-item.has-dropdown:hover .navbar-link,
@@ -58,7 +58,7 @@
     <div class="navbar-brand">
       <div class="navbar-item" style="display: flex; flex-wrap: nowrap; align-items: center;">
         <span style="font-weight: 600; margin-right: 0.5rem;">Flume</span>
-        <img src="./_/../_images/flume-logo.png" alt="Apache Flume" style="height: 3rem; width: auto;"/>
+        <img src="./_images/flume-logo.png" alt="Apache Flume" style="height: 3rem; width: auto;"/>
       </div>
     </div>
     <div id="topbar-nav" class="navbar-menu">
@@ -189,7 +189,7 @@ Git use can be found in the <a href="http://git-scm.com/documentation/">Git docu
 <div class="paragraph">
 <p>Flume maintains an active release branch along with trunk. The release branch represents the list of commits that will go into the next release.
 All commits that go into trunk will also have to be committed using git cherry-pick and pushed to the current release branch.
-The current release branch is flume-1.9.</p>
+The current release branch is flume-2.0.0.</p>
 </div>
 <div class="dlist">
 <dl>
@@ -198,108 +198,23 @@ The current release branch is flume-1.9.</p>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ git clone https://github.com/apache/flume.git</pre>
+<pre>$ git clone https://github.com/apache/logging-flume.git</pre>
 </div>
 </div>
 <div class="paragraph">
 <p><strong>Developer Access</strong></p>
 </div>
 <div class="paragraph">
-<p>Everyone can access the Git repository via HTTP, but Committers must clone the git repository via HTTPS.:</p>
+<p>Everyone can access the Git repository via HTTP, but Committers must clone the git repository via HTTPS or SSH.:</p>
 </div>
 <div class="literalblock">
 <div class="content">
-<pre>$ git clone git@github.com:apache/flume.git</pre>
+<pre>$ git clone git@github.com:apache/logging-flume.git</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Committers should first commit the patch to trunk on your local repo:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ git pull
-$ git commit -m "A message"
-$ git log</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Copy the commit hash of the commit you just made. Then:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ git checkout flume-1.9 (or the current release branch)
-$ git pull
-$ git cherry-pick &lt;commit hash of the commit you made&gt; (This should get committed immediately).</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Now push to both trunk and the release branch:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ git push -u origin trunk
-$ git push -u origin flume-1.9</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>For more details, please read: <a href="https://gitbox.apache.org/">Git at Apache</a>.</p>
-</div>
-<div class="paragraph">
-<p>The committer should make sure the commits are pushed to both branches. Please make sure all commits to the release branch are fast forward commits
-and there are no merge commits on the release branch.</p>
-</div>
-<div class="paragraph">
-<p>This process requires a little more work, but this guarantees that our release tags will not have accidental and local commits in its history,
-as we can force push to the release branches to remove these from history. Ideally we should try to keep the history on release branches linear,
-but if at some point we decide to start using feature branches, we might end up having merge commits on these branches too, but that is expected
-and required - since that would represent the list of commits for that feature.</p>
-</div>
-<div class="paragraph">
-<p>When a release is finalized, the current release branch will be frozen by the release manager for the release, and a new release branch will be
-branched off the current release branch. The new branch will represent the next release and all commits not meant for the current release must
-go to the new branch once the current branch is frozen. The release manager then pushes release related commits to the current branch.</p>
-</div>
-<div class="paragraph">
-<p>For example, if the next release is flume-1.9.0, all commits should go to trunk and flume-1.9.
-When the rolling release canidate, the release manager will create a new branch, say flume-1.10 from the latest commit of
-flume-1.9. All further non-release related commits should go to trunk and flume-1.10 (unless the release manager thinks otherwise - in which case it can go to flume-1.9 and flume-1.10).</p>
-</div>
-<div class="paragraph">
-<p>Please note that the main development branch is <strong>trunk</strong>, not master.</p>
-</div>
-<div class="paragraph">
-<p><strong>Access Through a Proxy</strong></p>
-</div>
-<div class="paragraph">
-<p>The Subversion client can go through a proxy, if you configure it to do so. To configure git to use a proxy:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ git config http.proxy address:port</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Then do a git clone as usual:</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ git clone https://github.com/apache/flume</pre>
-</div>
-</div>
-<div class="paragraph">
-<p><strong>SVN Access</strong></p>
-</div>
-<div class="paragraph">
-<p>If you prefer to use svn and not git, please use the <a href="https://github.com/apache/flume">Github mirror</a> to checkout
-the sources. Please read <a href="https://github.com/blog/626-announcing-svn-support">this</a> and <a href="https://github.com/blog/626-announcing-svn-support">this</a>
-for details on how to use svn with github.</p>
-</div>
-<div class="paragraph">
-<p><strong>Note 1:</strong> The (erstwhile) Apache Flume <a href="http://svn.apache.org/repos/asf/flume/">SVN repository</a> is no longer updated and should not be used to checkout
-the source code.</p>
-</div>
-<div class="paragraph">
-<p><strong>Note 2:</strong> Committers could use either Apache Gitbox or Github repositories. SVN can no longer be used to commit.</p>
+<p>Other than the repository the process used for Flume development is the same as for
+<a href="https://logging.apache.org/log4j/2.x/development.html">Log4j</a>.</p>
 </div>
 </article>
   </div>
@@ -308,11 +223,11 @@ the source code.</p>
 <footer class="footer">
   <p>
     Copyright © 1999-2026 <a href="https://www.apache.org/">The Apache Software Foundation</a>.
-    Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache Software License, Version 2.0</a>.
+    Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
     Please read our <a href="https://privacy.apache.org/policies/privacy-policy-public.html">privacy policy</a>.
   </p>
   <p>
-    Apache, Flume, and the Apache feather logo are trademarks or registered trademarks of The Apache Software Foundation.
+    Apache, Flume, and the Apache logo are trademarks or registered trademarks of The Apache Software Foundation.
     Oracle and Java are registered trademarks of Oracle and/or its affiliates.
     Other names may be trademarks of their respective owners.
   </p>
