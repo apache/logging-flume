@@ -16,9 +16,17 @@
  */
 package org.apache.flume;
 
+import org.apache.flume.spi.ChannelProvider;
+
 public interface ChannelFactory {
 
     Channel create(String name, String type) throws FlumeException;
 
-    Class<? extends Channel> getClass(String type) throws FlumeException;
+    /**
+     * Returns the provider selected by a type.
+     *
+     * @param type a provider name or the fully qualified name of a channel class.
+     * @throws FlumeException if the type is unknown.
+     */
+    ChannelProvider getProvider(String type) throws FlumeException;
 }

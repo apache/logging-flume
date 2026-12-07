@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.ChannelSelector;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.ChannelSelector;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.ChannelSelectorProvider}.
  */
-public interface ChannelSelectorProvider extends ComponentProvider<ChannelSelector> {}
+public interface ChannelSelectorProvider extends ComponentProvider<ChannelSelector> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static ChannelSelectorProvider of(String name, Supplier<? extends ChannelSelector> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new ChannelSelectorProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public ChannelSelector create() {
+                return factory.get();
+            }
+        };
+    }
+}

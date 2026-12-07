@@ -118,7 +118,7 @@ public class LoggerSink extends AbstractSink implements Configurable {
     public static final class Provider extends AbstractComponentProvider<Sink> implements SinkProvider {
 
         public Provider() {
-            super("logger", LoggerSink.class);
+            super("logger", LoggerSink::new);
         }
     }
 }

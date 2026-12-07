@@ -53,7 +53,7 @@ public class DefaultSinkProcessor extends AbstractSingleSinkProcessor implements
             implements SinkProcessorProvider {
 
         public Provider() {
-            super("default", DefaultSinkProcessor.class);
+            super("default", DefaultSinkProcessor::new);
         }
     }
 }

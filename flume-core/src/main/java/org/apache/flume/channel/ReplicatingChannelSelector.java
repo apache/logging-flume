@@ -84,7 +84,7 @@ public class ReplicatingChannelSelector extends AbstractChannelSelector {
             implements ChannelSelectorProvider {
 
         public Provider() {
-            super("replicating", ReplicatingChannelSelector.class);
+            super("replicating", ReplicatingChannelSelector::new);
         }
     }
 }

@@ -152,7 +152,7 @@ public class StaticInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("static", StaticInterceptor.Builder.class);
+            super("static", StaticInterceptor.Builder::new);
         }
     }
 }

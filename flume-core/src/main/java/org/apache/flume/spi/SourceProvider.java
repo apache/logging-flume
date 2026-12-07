@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.Source;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.Source;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.SourceProvider}.
  */
-public interface SourceProvider extends ComponentProvider<Source> {}
+public interface SourceProvider extends ComponentProvider<Source> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static SourceProvider of(String name, Supplier<? extends Source> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new SourceProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public Source create() {
+                return factory.get();
+            }
+        };
+    }
+}

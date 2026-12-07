@@ -176,7 +176,7 @@ public class HostInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("host", HostInterceptor.Builder.class);
+            super("host", HostInterceptor.Builder::new);
         }
     }
 }

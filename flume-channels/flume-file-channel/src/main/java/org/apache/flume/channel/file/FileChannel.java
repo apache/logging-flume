@@ -673,7 +673,7 @@ public class FileChannel extends BasicChannelSemantics implements TransactionCap
     public static final class Provider extends AbstractComponentProvider<Channel> implements ChannelProvider {
 
         public Provider() {
-            super("file", FileChannel.class);
+            super("file", FileChannel::new);
         }
     }
 }

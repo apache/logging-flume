@@ -30,7 +30,7 @@ public class TestNetcatUdpSourceProvider {
     public void registersProviders() {
         Map<String, Class<?>> providers = new HashMap<>();
         for (SourceProvider provider : ServiceLoader.load(SourceProvider.class)) {
-            providers.put(provider.getName(), provider.getComponentClass());
+            providers.put(provider.getName(), provider.create().getClass());
         }
         assertEquals(NetcatUdpSource.class, providers.get("netcatudp"));
     }

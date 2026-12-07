@@ -30,7 +30,7 @@ public class TestSpillableMemoryChannelProvider {
     public void registersProviders() {
         Map<String, Class<?>> providers = new HashMap<>();
         for (ChannelProvider provider : ServiceLoader.load(ChannelProvider.class)) {
-            providers.put(provider.getName(), provider.getComponentClass());
+            providers.put(provider.getName(), provider.create().getClass());
         }
         assertEquals(SpillableMemoryChannel.class, providers.get("spillablememory"));
     }

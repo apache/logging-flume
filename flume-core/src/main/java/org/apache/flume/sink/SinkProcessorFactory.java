@@ -29,8 +29,8 @@ import org.apache.flume.conf.ComponentConfiguration;
 import org.apache.flume.conf.ComponentWithClassName;
 import org.apache.flume.conf.Configurables;
 import org.apache.flume.conf.sink.SinkProcessorType;
-import org.apache.flume.spi.ComponentRegistry;
 import org.apache.flume.spi.SinkProcessorProvider;
+import org.apache.flume.spi.internal.ComponentRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -46,8 +46,9 @@ public class SinkProcessorFactory {
     private static final String DEFAULT_TYPE = "default";
 
     @SuppressWarnings("deprecation")
-    private static final ComponentRegistry<SinkProcessor> REGISTRY = new ComponentRegistry<>(
+    private static final ComponentRegistry<SinkProcessorProvider, SinkProcessor> REGISTRY = ComponentRegistry.of(
             SinkProcessorProvider.class,
+            SinkProcessorProvider::of,
             SinkProcessor.class,
             "sink processor",
             type -> ComponentWithClassName.getClassName(SinkProcessorType.class, type));
@@ -76,7 +77,7 @@ public class SinkProcessorFactory {
             throw new FlumeException("Sink processor type not specified");
         }
         logger.debug("Creating instance of sink processor type {}", typeStr);
-        SinkProcessor processor = REGISTRY.newInstance(typeStr);
+        SinkProcessor processor = REGISTRY.create(typeStr);
         processor.setSinks(sinks);
         Configurables.configure(processor, context);
         return processor;
@@ -87,13 +88,13 @@ public class SinkProcessorFactory {
         String type = DEFAULT_TYPE;
         if (typeStr != null) {
             try {
-                REGISTRY.getComponentClass(typeStr);
+                REGISTRY.getProvider(typeStr);
                 type = typeStr;
             } catch (FlumeException ex) {
                 logger.warn("Sink processor type {} does not exist, using default", typeStr, ex);
             }
         }
-        SinkProcessor processor = REGISTRY.newInstance(type);
+        SinkProcessor processor = REGISTRY.create(type);
         processor.setSinks(sinks);
         Configurables.configure(processor, conf);
         return processor;

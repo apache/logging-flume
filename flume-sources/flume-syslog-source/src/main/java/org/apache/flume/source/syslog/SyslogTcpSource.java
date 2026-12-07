@@ -222,7 +222,7 @@ public class SyslogTcpSource extends SslContextAwareAbstractSource implements Ev
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("syslogtcp", SyslogTcpSource.class);
+            super("syslogtcp", SyslogTcpSource::new);
         }
     }
 }
