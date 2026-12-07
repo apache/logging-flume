@@ -55,7 +55,6 @@ public final class ComponentRegistry<P, T> {
     private final BiFunction<String, Supplier<T>, ? extends P> providerOf;
     private final Class<T> componentType;
     private final String kind;
-    private final Function<String, String> legacyAliases;
 
     private volatile Providers<P> providers;
 
@@ -65,15 +64,13 @@ public final class ComponentRegistry<P, T> {
             final Function<? super P, ? extends T> factory,
             final BiFunction<String, Supplier<T>, ? extends P> providerOf,
             final Class<T> componentType,
-            final String kind,
-            final Function<String, String> legacyAliases) {
+            final String kind) {
         this.providerType = Objects.requireNonNull(providerType, "providerType");
         this.nameOf = Objects.requireNonNull(nameOf, "nameOf");
         this.factory = Objects.requireNonNull(factory, "factory");
         this.providerOf = Objects.requireNonNull(providerOf, "providerOf");
         this.componentType = Objects.requireNonNull(componentType, "componentType");
         this.kind = Objects.requireNonNull(kind, "kind");
-        this.legacyAliases = Objects.requireNonNull(legacyAliases, "legacyAliases");
     }
 
     /**
@@ -89,27 +86,7 @@ public final class ComponentRegistry<P, T> {
             final BiFunction<String, Supplier<T>, ? extends P> providerOf,
             final Class<T> componentType,
             final String kind) {
-        return new ComponentRegistry<>(
-                providerType, P::getName, P::create, providerOf, componentType, kind, type -> null);
-    }
-
-    /**
-     * Creates a registry for a provider interface that extends {@link ComponentProvider},
-     * which also accepts the aliases of a legacy type enum.
-     *
-     * @param legacyAliases maps a type to a class name, or {@code null} if the type is not a legacy alias.
-     * @deprecated Legacy aliases will be removed together with the type enums.
-     * @see #of(Class, BiFunction, Class, String)
-     */
-    @Deprecated
-    public static <P extends ComponentProvider<T>, T> ComponentRegistry<P, T> of(
-            final Class<P> providerType,
-            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
-            final Class<T> componentType,
-            final String kind,
-            final Function<String, String> legacyAliases) {
-        return new ComponentRegistry<>(
-                providerType, P::getName, P::create, providerOf, componentType, kind, legacyAliases);
+        return new ComponentRegistry<>(providerType, P::getName, P::create, providerOf, componentType, kind);
     }
 
     /**
@@ -132,27 +109,7 @@ public final class ComponentRegistry<P, T> {
             final BiFunction<String, Supplier<T>, ? extends P> providerOf,
             final Class<T> componentType,
             final String kind) {
-        return new ComponentRegistry<>(providerType, nameOf, factory, providerOf, componentType, kind, type -> null);
-    }
-
-    /**
-     * Creates a registry for a provider interface that does not extend {@link ComponentProvider},
-     * which also accepts the aliases of a legacy type enum.
-     *
-     * @param legacyAliases maps a type to a class name, or {@code null} if the type is not a legacy alias.
-     * @deprecated Legacy aliases will be removed together with the type enums.
-     * @see #of(Class, Function, Function, BiFunction, Class, String)
-     */
-    @Deprecated
-    public static <P, T> ComponentRegistry<P, T> of(
-            final Class<P> providerType,
-            final Function<? super P, String> nameOf,
-            final Function<? super P, ? extends T> factory,
-            final BiFunction<String, Supplier<T>, ? extends P> providerOf,
-            final Class<T> componentType,
-            final String kind,
-            final Function<String, String> legacyAliases) {
-        return new ComponentRegistry<>(providerType, nameOf, factory, providerOf, componentType, kind, legacyAliases);
+        return new ComponentRegistry<>(providerType, nameOf, factory, providerOf, componentType, kind);
     }
 
     /**
@@ -176,11 +133,9 @@ public final class ComponentRegistry<P, T> {
         if (registered != null) {
             return registered;
         }
-        final String legacyClassName = legacyAliases.apply(type);
-        final String className = legacyClassName != null ? legacyClassName : type;
         final Class<?> clazz;
         try {
-            clazz = Class.forName(className, true, ComponentRegistry.class.getClassLoader());
+            clazz = Class.forName(type, true, ComponentRegistry.class.getClassLoader());
         } catch (final ClassNotFoundException | LinkageError e) {
             throw new FlumeException(
                     "Unknown " + kind + " type " + type + ": add the artifact that provides it, or use one of "

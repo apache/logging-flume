@@ -25,7 +25,6 @@ import org.apache.flume.Channel;
 import org.apache.flume.ChannelSelector;
 import org.apache.flume.Context;
 import org.apache.flume.conf.BasicConfigurationConstants;
-import org.apache.flume.conf.channel.ChannelSelectorType;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -43,7 +42,7 @@ public class TestLoadBalancingChannelSelector {
         channels.add(MockChannel.createMockChannel("ch3"));
         channels.add(MockChannel.createMockChannel("ch4"));
         Map<String, String> config = new HashMap<>();
-        config.put(BasicConfigurationConstants.CONFIG_TYPE, ChannelSelectorType.LOAD_BALANCING.name());
+        config.put(BasicConfigurationConstants.CONFIG_TYPE, "load_balancing");
         selector = ChannelSelectorFactory.create(channels, config);
     }
 

@@ -31,7 +31,7 @@ public class TestSearchAndReplaceInterceptor {
     private static final Logger logger = LogManager.getLogger();
 
     private void testSearchReplace(Context context, String input, String output) throws Exception {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.SEARCH_REPLACE.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("search_replace");
         builder.configure(context);
         Interceptor interceptor = builder.build();
 

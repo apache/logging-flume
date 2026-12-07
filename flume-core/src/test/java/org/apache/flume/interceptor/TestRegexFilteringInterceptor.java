@@ -29,7 +29,7 @@ public class TestRegexFilteringInterceptor {
     @Test
     /** By default, we should pass through any event. */
     public void testDefaultBehavior() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.REGEX_FILTER.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("regex_filter");
         builder.configure(new Context());
         Interceptor interceptor = builder.build();
 
@@ -42,7 +42,7 @@ public class TestRegexFilteringInterceptor {
 
     @Test
     public void testInclusion() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.REGEX_FILTER.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("regex_filter");
 
         Context ctx = new Context();
         ctx.put(Constants.REGEX, "(INFO.*)|(WARNING.*)");
@@ -65,7 +65,7 @@ public class TestRegexFilteringInterceptor {
 
     @Test
     public void testExclusion() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
-        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance(InterceptorType.REGEX_FILTER.toString());
+        Interceptor.Builder builder = InterceptorBuilderFactory.newInstance("regex_filter");
 
         Context ctx = new Context();
         ctx.put(Constants.REGEX, ".*DEBUG.*");

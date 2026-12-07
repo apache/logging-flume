@@ -21,7 +21,6 @@ import aQute.bnd.annotation.Resolution;
 import aQute.bnd.annotation.spi.ServiceConsumer;
 import com.google.common.base.Preconditions;
 import java.io.OutputStream;
-import java.util.Locale;
 import org.apache.flume.Context;
 import org.apache.flume.annotations.InterfaceAudience;
 import org.apache.flume.annotations.InterfaceStability;
@@ -36,27 +35,15 @@ import org.apache.flume.spi.internal.ComponentRegistry;
         cardinality = Cardinality.MULTIPLE)
 public class EventSerializerFactory {
 
-    @SuppressWarnings("deprecation")
     private static final ComponentRegistry<EventSerializerProvider, EventSerializer.Builder> REGISTRY =
             ComponentRegistry.of(
                     EventSerializerProvider.class,
                     EventSerializerProvider::of,
                     EventSerializer.Builder.class,
-                    "event serializer",
-                    EventSerializerFactory::getLegacyClassName);
+                    "event serializer");
 
     public static EventSerializer getInstance(String serializerType, Context context, OutputStream out) {
         Preconditions.checkNotNull(serializerType, "serializer type must not be null");
         return REGISTRY.create(serializerType).build(context, out);
-    }
-
-    private static String getLegacyClassName(String type) {
-        try {
-            Class<?> builderClass =
-                    EventSerializerType.valueOf(type.toUpperCase(Locale.ROOT)).getBuilderClass();
-            return builderClass != null ? builderClass.getName() : null;
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }
