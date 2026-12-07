@@ -47,8 +47,8 @@ public class EnvironmentVariableConfigFilter extends AbstractConfigFilter {
         }
 
         @Override
-        public Class<? extends ConfigFilter> getComponentClass() {
-            return EnvironmentVariableConfigFilter.class;
+        public ConfigFilter create() {
+            return new EnvironmentVariableConfigFilter();
         }
     }
 }

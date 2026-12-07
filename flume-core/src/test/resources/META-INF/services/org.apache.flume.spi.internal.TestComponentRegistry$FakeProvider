@@ -1,0 +1,5 @@
+org.apache.flume.spi.internal.TestComponentRegistry$FakeProviderOne
+# A missing provider is skipped
+org.apache.flume.spi.internal.TestComponentRegistry$MissingProvider
+org.apache.flume.spi.internal.TestComponentRegistry$DuplicateProviderA
+org.apache.flume.spi.internal.TestComponentRegistry$DuplicateProviderB

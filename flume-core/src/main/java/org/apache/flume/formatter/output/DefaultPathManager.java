@@ -114,7 +114,7 @@ public class DefaultPathManager implements PathManager {
             implements PathManagerProvider {
 
         public Provider() {
-            super("default", DefaultPathManager.Builder.class);
+            super("default", DefaultPathManager.Builder::new);
         }
     }
 }

@@ -17,18 +17,23 @@
 package org.apache.flume.spi;
 
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
- * Base class for providers that map a fixed name to a fixed component class.
+ * Base class for providers that map a fixed name to a component factory, usually a constructor reference.
  */
 public abstract class AbstractComponentProvider<T> implements ComponentProvider<T> {
 
     private final String name;
-    private final Class<? extends T> componentClass;
+    private final Supplier<? extends T> factory;
 
-    protected AbstractComponentProvider(String name, Class<? extends T> componentClass) {
+    /**
+     * @param name the value of the {@code type} configuration property that selects this provider.
+     * @param factory creates a new component on each call, such as {@code MyComponent::new}.
+     */
+    protected AbstractComponentProvider(String name, Supplier<? extends T> factory) {
         this.name = Objects.requireNonNull(name, "name");
-        this.componentClass = Objects.requireNonNull(componentClass, "componentClass");
+        this.factory = Objects.requireNonNull(factory, "factory");
     }
 
     @Override
@@ -37,7 +42,7 @@ public abstract class AbstractComponentProvider<T> implements ComponentProvider<
     }
 
     @Override
-    public final Class<? extends T> getComponentClass() {
-        return componentClass;
+    public final T create() {
+        return factory.get();
     }
 }

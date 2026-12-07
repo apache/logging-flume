@@ -93,7 +93,7 @@ public class BodyTextEventSerializer implements EventSerializer {
             implements EventSerializerProvider {
 
         public Provider() {
-            super("text", BodyTextEventSerializer.Builder.class);
+            super("text", BodyTextEventSerializer.Builder::new);
         }
     }
 }

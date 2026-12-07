@@ -16,8 +16,16 @@
  */
 package org.apache.flume;
 
+import org.apache.flume.spi.SinkProvider;
+
 public interface SinkFactory {
     Sink create(String name, String type) throws FlumeException;
 
-    Class<? extends Sink> getClass(String type) throws FlumeException;
+    /**
+     * Returns the provider selected by a type.
+     *
+     * @param type a provider name or the fully qualified name of a sink class.
+     * @throws FlumeException if the type is unknown.
+     */
+    SinkProvider getProvider(String type) throws FlumeException;
 }

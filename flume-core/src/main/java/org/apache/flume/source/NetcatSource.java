@@ -470,7 +470,7 @@ public class NetcatSource extends AbstractSource implements Configurable, EventD
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("netcat", NetcatSource.class);
+            super("netcat", NetcatSource::new);
         }
     }
 }

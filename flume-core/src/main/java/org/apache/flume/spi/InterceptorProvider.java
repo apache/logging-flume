@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.interceptor.Interceptor;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.interceptor.Interceptor;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.InterceptorProvider}.
  */
-public interface InterceptorProvider extends ComponentProvider<Interceptor.Builder> {}
+public interface InterceptorProvider extends ComponentProvider<Interceptor.Builder> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static InterceptorProvider of(String name, Supplier<? extends Interceptor.Builder> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new InterceptorProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public Interceptor.Builder create() {
+                return factory.get();
+            }
+        };
+    }
+}

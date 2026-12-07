@@ -16,6 +16,8 @@
  */
 package org.apache.flume.spi;
 
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.apache.flume.formatter.output.PathManager;
 
 /**
@@ -23,4 +25,27 @@ import org.apache.flume.formatter.output.PathManager;
  *
  * <p>Register implementations in {@code META-INF/services/org.apache.flume.spi.PathManagerProvider}.
  */
-public interface PathManagerProvider extends ComponentProvider<PathManager.Builder> {}
+public interface PathManagerProvider extends ComponentProvider<PathManager.Builder> {
+
+    /**
+     * Creates a provider with a fixed name and component factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new component on each call.
+     */
+    static PathManagerProvider of(String name, Supplier<? extends PathManager.Builder> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new PathManagerProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public PathManager.Builder create() {
+                return factory.get();
+            }
+        };
+    }
+}

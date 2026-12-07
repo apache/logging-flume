@@ -601,7 +601,7 @@ public class MultiportSyslogTCPSource extends SslContextAwareAbstractSource
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("multiport_syslogtcp", MultiportSyslogTCPSource.class);
+            super("multiport_syslogtcp", MultiportSyslogTCPSource::new);
         }
     }
 }

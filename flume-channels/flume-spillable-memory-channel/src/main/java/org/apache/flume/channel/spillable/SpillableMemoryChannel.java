@@ -829,7 +829,7 @@ public class SpillableMemoryChannel extends FileChannel {
     public static final class Provider extends AbstractComponentProvider<Channel> implements ChannelProvider {
 
         public Provider() {
-            super("spillablememory", SpillableMemoryChannel.class);
+            super("spillablememory", SpillableMemoryChannel::new);
         }
     }
 }

@@ -16,6 +16,9 @@
  */
 package org.apache.flume.configfilter;
 
+import java.util.Objects;
+import java.util.function.Supplier;
+
 /**
  * Provides one configuration filter type, selected by the {@code type} property of the filter configuration.
  *
@@ -32,7 +35,31 @@ public interface ConfigFilterProvider {
     String getName();
 
     /**
-     * Returns the filter class, which must have a public no-argument constructor.
+     * Creates a new, unconfigured filter.
+     *
+     * <p>Each call must return a new instance.
      */
-    Class<? extends ConfigFilter> getComponentClass();
+    ConfigFilter create();
+
+    /**
+     * Creates a provider with a fixed name and filter factory.
+     *
+     * @param name the value of the {@code type} configuration property that selects the provider.
+     * @param factory creates a new filter on each call.
+     */
+    static ConfigFilterProvider of(String name, Supplier<? extends ConfigFilter> factory) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(factory, "factory");
+        return new ConfigFilterProvider() {
+            @Override
+            public String getName() {
+                return name;
+            }
+
+            @Override
+            public ConfigFilter create() {
+                return factory.get();
+            }
+        };
+    }
 }

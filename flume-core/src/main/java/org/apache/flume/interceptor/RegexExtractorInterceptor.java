@@ -238,7 +238,7 @@ public class RegexExtractorInterceptor implements Interceptor {
             implements InterceptorProvider {
 
         public Provider() {
-            super("regex_extractor", RegexExtractorInterceptor.Builder.class);
+            super("regex_extractor", RegexExtractorInterceptor.Builder::new);
         }
     }
 }

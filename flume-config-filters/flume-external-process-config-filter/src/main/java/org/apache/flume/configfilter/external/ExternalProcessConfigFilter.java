@@ -117,8 +117,8 @@ public class ExternalProcessConfigFilter extends AbstractConfigFilter {
         }
 
         @Override
-        public Class<? extends ConfigFilter> getComponentClass() {
-            return ExternalProcessConfigFilter.class;
+        public ConfigFilter create() {
+            return new ExternalProcessConfigFilter();
         }
     }
 }

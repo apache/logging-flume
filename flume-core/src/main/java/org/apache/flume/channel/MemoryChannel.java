@@ -409,7 +409,7 @@ public class MemoryChannel extends BasicChannelSemantics implements TransactionC
     public static final class Provider extends AbstractComponentProvider<Channel> implements ChannelProvider {
 
         public Provider() {
-            super("memory", MemoryChannel.class);
+            super("memory", MemoryChannel::new);
         }
     }
 }

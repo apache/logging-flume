@@ -401,7 +401,7 @@ public class TaildirSource extends AbstractSource implements PollableSource, Con
     public static final class Provider extends AbstractComponentProvider<Source> implements SourceProvider {
 
         public Provider() {
-            super("taildir", TaildirSource.class);
+            super("taildir", TaildirSource::new);
         }
     }
 }

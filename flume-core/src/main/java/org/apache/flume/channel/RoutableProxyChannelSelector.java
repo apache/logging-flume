@@ -137,7 +137,7 @@ public class RoutableProxyChannelSelector extends LoadBalancingChannelSelector {
             implements ChannelSelectorProvider {
 
         public Provider() {
-            super("routable_proxy", RoutableProxyChannelSelector.class);
+            super("routable_proxy", RoutableProxyChannelSelector::new);
         }
     }
 }
