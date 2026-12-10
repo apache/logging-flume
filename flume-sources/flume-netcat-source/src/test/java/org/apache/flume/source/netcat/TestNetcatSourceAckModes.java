@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.source;
+package org.apache.flume.source.netcat;
 
 import com.google.common.collect.Lists;
 import java.io.BufferedReader;
@@ -52,7 +52,7 @@ import org.junit.runners.Parameterized;
 import org.junit.runners.Parameterized.Parameters;
 
 @RunWith(value = Parameterized.class)
-public class TestNetcatSource {
+public class TestNetcatSourceAckModes {
 
     private Channel channel;
     private EventDrivenSource source;
@@ -60,7 +60,7 @@ public class TestNetcatSource {
 
     private static final Logger logger = LogManager.getLogger();
 
-    public TestNetcatSource(boolean ackForEveryEvent) {
+    public TestNetcatSourceAckModes(boolean ackForEveryEvent) {
         ackEveryEvent = ackForEveryEvent;
     }
 

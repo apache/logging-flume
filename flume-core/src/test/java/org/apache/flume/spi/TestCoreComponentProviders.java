@@ -45,7 +45,6 @@ import org.apache.flume.sink.LoggerSink;
 import org.apache.flume.sink.NullSink;
 import org.apache.flume.sink.RollingFileSink;
 import org.apache.flume.source.ExecSource;
-import org.apache.flume.source.NetcatSource;
 import org.apache.flume.source.SequenceGeneratorSource;
 import org.junit.Test;
 
@@ -62,7 +61,6 @@ public class TestCoreComponentProviders {
                 SourceProvider.class,
                 Map.of(
                         "exec", ExecSource.class,
-                        "netcat", NetcatSource.class,
                         "seq", SequenceGeneratorSource.class));
     }
 
