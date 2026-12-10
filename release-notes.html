@@ -230,6 +230,9 @@
 <p>Move the monitoring services from <code>flume-ng-core</code> to dedicated modules under <code>flume-ng-instrumentation</code> (<a href="https://github.com/apache/logging-flume/pull/445">445</a>)</p>
 </li>
 <li>
+<p>Move the Netcat TCP source from <code>flume-core</code> to the <code>flume-netcat-source</code> module. Its class is now <code>org.apache.flume.source.netcat.NetcatSource</code>; the <code>netcat</code> type alias is unchanged.</p>
+</li>
+<li>
 <p>Publish all artifacts under the <code>org.apache.flume</code> groupId and drop <code>ng</code> from their names (e.g. <code>flume-ng-core</code> becomes <code>flume-core</code>)</p>
 </li>
 <li>
