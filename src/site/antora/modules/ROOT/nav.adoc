@@ -27,7 +27,7 @@
 * xref:source.adoc[Source Repository]
 * xref:subprojects.adoc[Subprojects]
 ** link:/flume/2.x/http/index.html[Flume HTTP]
-** link:/flume/2.x/jdbc/index.html[Flume JDBC]
+//** link:/flume/2.x/jdbc/index.html[Flume JDBC]
 ** link:/flume/2.x/jms/index.html[Flume JMS]
 ** link:/flume/2.x/kafka/index.html[Flume Kafka]
 ** link:/flume/2.x/mongodb/index.html[Flume MongoDB]
