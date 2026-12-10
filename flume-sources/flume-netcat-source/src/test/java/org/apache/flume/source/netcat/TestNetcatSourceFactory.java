@@ -23,13 +23,20 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-public class TestNetcatUdpSourceFactory {
+public class TestNetcatSourceFactory {
 
     private SourceFactory sourceFactory;
 
     @Before
     public void setUp() {
         sourceFactory = new DefaultSourceFactory();
+    }
+
+    @Test
+    public void testNetcatSourceCreation() throws Exception {
+        Source src = sourceFactory.create("netcat-src", "netcat");
+        Assert.assertNotNull(src);
+        Assert.assertTrue(src instanceof NetcatSource);
     }
 
     @Test

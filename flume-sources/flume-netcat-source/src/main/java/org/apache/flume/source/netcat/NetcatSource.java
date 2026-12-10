@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.source;
+package org.apache.flume.source.netcat;
 
 import aQute.bnd.annotation.Resolution;
 import aQute.bnd.annotation.spi.ServiceProvider;
@@ -45,6 +45,7 @@ import org.apache.flume.conf.Configurables;
 import org.apache.flume.event.Event;
 import org.apache.flume.event.EventBuilder;
 import org.apache.flume.exception.ChannelException;
+import org.apache.flume.source.AbstractSource;
 import org.apache.flume.spi.AbstractComponentProvider;
 import org.apache.flume.spi.SourceProvider;
 import org.apache.logging.log4j.LogManager;

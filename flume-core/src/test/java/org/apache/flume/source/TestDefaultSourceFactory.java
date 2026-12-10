@@ -59,7 +59,6 @@ public class TestDefaultSourceFactory {
     @Test
     public void testSourceCreation() throws Exception {
         verifySourceCreation("seq-src", "seq", SequenceGeneratorSource.class);
-        verifySourceCreation("netcat-src", "netcat", NetcatSource.class);
         verifySourceCreation("exec-src", "exec", ExecSource.class);
         // verifySourceCreation("spooldir-src", "spooldir", SpoolDirectorySource.class);
         // verifySourceCreation("thrift-src", "thrift", ThriftSource.class);

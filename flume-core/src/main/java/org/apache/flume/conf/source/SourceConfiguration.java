@@ -105,7 +105,7 @@ public class SourceConfiguration extends ComponentConfiguration {
         /**
          * Netcat source.
          *
-         * @see NetcatSource
+         * @see org.apache.flume.source.netcat.NetcatSource
          */
         NETCAT("org.apache.flume.conf.source.NetcatSourceConfiguration"),
 

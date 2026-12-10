@@ -14,36 +14,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.source;
+package org.apache.flume.source.netcat;
 
-public class NetcatSourceConfigurationConstants {
+import static org.junit.Assert.assertEquals;
 
-    /**
-     * Hostname to bind to.
-     */
-    public static final String CONFIG_HOSTNAME = "bind";
+import java.util.HashMap;
+import java.util.Map;
+import java.util.ServiceLoader;
+import org.apache.flume.spi.SourceProvider;
+import org.junit.Test;
 
-    /**
-     * Port to bind to.
-     */
-    public static final String CONFIG_PORT = "port";
+public class TestNetcatSourceProviders {
 
-    /**
-     * Ack every event received with an "OK" back to the sender
-     */
-    public static final String CONFIG_ACKEVENT = "ack-every-event";
-
-    /**
-     * Maximum line length per event.
-     */
-    public static final String CONFIG_MAX_LINE_LENGTH = "max-line-length";
-
-    public static final int DEFAULT_MAX_LINE_LENGTH = 512;
-
-    /**
-     * Encoding for the netcat source
-     */
-    public static final String CONFIG_SOURCE_ENCODING = "encoding";
-
-    public static final String DEFAULT_ENCODING = "utf-8";
+    @Test
+    public void registersProviders() {
+        Map<String, Class<?>> providers = new HashMap<>();
+        for (SourceProvider provider : ServiceLoader.load(SourceProvider.class)) {
+            providers.put(provider.getName(), provider.create().getClass());
+        }
+        assertEquals(NetcatSource.class, providers.get("netcat"));
+        assertEquals(NetcatUdpSource.class, providers.get("netcatudp"));
+    }
 }

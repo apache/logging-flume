@@ -313,8 +313,8 @@ The original Flume terminal will output the event in a log message.
 
 [source,properties]
 ----
-12/06/19 15:32:19 INFO source.NetcatSource: Source starting
-12/06/19 15:32:19 INFO source.NetcatSource: Created serverSocket:sun.nio.ch.ServerSocketChannelImpl[/127.0.0.1:44444]
+12/06/19 15:32:19 INFO netcat.NetcatSource: Source starting
+12/06/19 15:32:19 INFO netcat.NetcatSource: Created serverSocket:sun.nio.ch.ServerSocketChannelImpl[/127.0.0.1:44444]
 12/06/19 15:32:34 INFO sink.LoggerSink: Event: { headers:{} body: 48 65 6C 6C 6F 20 77 6F 72 6C 64 21 0D          Hello world!. }
 ----
 
@@ -6696,7 +6696,7 @@ Implementation classes are listed relative to the `org.apache.flume` package. Fo
 |===
 |Type Alias |Repository |Implementation Class
 |avro |https://github.com/apache/logging-flume-rpc[logging-flume-rpc] |source.avro.AvroSource
-|netcat |https://github.com/apache/logging-flume[logging-flume] |source.NetcatSource
+|netcat |https://github.com/apache/logging-flume[logging-flume] |source.netcat.NetcatSource
 |netcatudp |https://github.com/apache/logging-flume[logging-flume] |source.netcat.NetcatUdpSource
 |seq |https://github.com/apache/logging-flume[logging-flume] |source.SequenceGeneratorSource
 |exec |https://github.com/apache/logging-flume[logging-flume] |source.ExecSource
