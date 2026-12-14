@@ -17,11 +17,14 @@
 package org.apache.flume.node;
 
 import com.google.common.collect.Maps;
+import java.lang.reflect.Field;
 import java.util.Map;
 import junit.framework.Assert;
 import org.apache.flume.Channel;
 import org.apache.flume.Context;
 import org.apache.flume.EventDeliveryException;
+import org.apache.flume.Sink;
+import org.apache.flume.SinkRunner;
 import org.apache.flume.Transaction;
 import org.apache.flume.annotations.Disposable;
 import org.apache.flume.annotations.Recyclable;
@@ -31,7 +34,9 @@ import org.apache.flume.conf.Configurable;
 import org.apache.flume.conf.FlumeConfiguration;
 import org.apache.flume.event.Event;
 import org.apache.flume.exception.ChannelException;
+import org.apache.flume.sink.AbstractSingleSinkProcessor;
 import org.apache.flume.sink.AbstractSink;
+import org.apache.flume.sink.LoggerSink;
 import org.apache.flume.source.AbstractSource;
 import org.junit.Test;
 
@@ -185,6 +190,21 @@ public class TestAbstractConfigurationProvider {
         Assert.assertTrue(config.getSourceRunners().size() == 0);
         Assert.assertTrue(config.getChannels().size() == 0);
         Assert.assertTrue(config.getSinkRunners().size() == 0);
+    }
+
+    @Test
+    public void testLoggerSinkIsConfigured() throws Exception {
+        String agentName = "agent1";
+        Map<String, String> properties = getProperties(agentName, "seq", "memory", "logger");
+        properties.put(agentName + ".sinks.sink1.maxBytesToLog", "42");
+        MemoryConfigurationProvider provider = new MemoryConfigurationProvider(agentName, properties);
+        MaterializedConfiguration config = provider.getConfiguration();
+        SinkRunner runner = config.getSinkRunners().get("sink1");
+        Assert.assertNotNull(runner);
+        Sink sink = ((AbstractSingleSinkProcessor) runner.getPolicy()).getSink();
+        Field maxBytesToLog = LoggerSink.class.getDeclaredField("maxBytesToLog");
+        maxBytesToLog.setAccessible(true);
+        Assert.assertEquals(42, maxBytesToLog.getInt(sink));
     }
 
     private Map<String, String> getProperties(

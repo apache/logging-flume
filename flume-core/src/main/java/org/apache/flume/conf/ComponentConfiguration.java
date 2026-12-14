@@ -37,15 +37,6 @@ public abstract class ComponentConfiguration {
     private String type;
     protected boolean configured;
     protected List<FlumeConfigurationError> errors;
-    private boolean notFoundConfigClass;
-
-    public boolean isNotFoundConfigClass() {
-        return notFoundConfigClass;
-    }
-
-    public void setNotFoundConfigClass() {
-        this.notFoundConfigClass = true;
-    }
 
     protected ComponentConfiguration(String componentName) {
         this.componentName = componentName;

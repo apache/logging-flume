@@ -27,7 +27,6 @@ import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SINKS;
 import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SINKS_PREFIX;
 import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SOURCES;
 import static org.apache.flume.conf.BasicConfigurationConstants.CONFIG_SOURCES_PREFIX;
-import static org.apache.flume.conf.ComponentConfigurationFactory.getConfigurationType;
 import static org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning.ERROR;
 import static org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning.WARNING;
 import static org.apache.flume.conf.FlumeConfigurationErrorType.AGENT_CONFIGURATION_INVALID;
@@ -54,26 +53,16 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.apache.flume.ChannelFactory;
 import org.apache.flume.Context;
-import org.apache.flume.SinkFactory;
-import org.apache.flume.SourceFactory;
-import org.apache.flume.channel.DefaultChannelFactory;
 import org.apache.flume.conf.ComponentConfiguration.ComponentType;
 import org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning;
 import org.apache.flume.conf.channel.ChannelConfiguration;
-import org.apache.flume.conf.channel.ChannelConfiguration.ChannelConfigurationType;
 import org.apache.flume.conf.configfilter.ConfigFilterConfiguration;
-import org.apache.flume.conf.configfilter.ConfigFilterConfiguration.ConfigFilterConfigurationType;
 import org.apache.flume.conf.internal.SuppressFBWarnings;
 import org.apache.flume.conf.sink.SinkConfiguration;
-import org.apache.flume.conf.sink.SinkConfiguration.SinkConfigurationType;
 import org.apache.flume.conf.sink.SinkGroupConfiguration;
 import org.apache.flume.conf.source.SourceConfiguration;
-import org.apache.flume.conf.source.SourceConfiguration.SourceConfigurationType;
 import org.apache.flume.configfilter.ConfigFilter;
-import org.apache.flume.sink.DefaultSinkFactory;
-import org.apache.flume.source.DefaultSourceFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -94,10 +83,6 @@ import org.apache.logging.log4j.Logger;
 public class FlumeConfiguration {
 
     private static final Logger logger = LogManager.getLogger();
-
-    private static final ChannelFactory CHANNEL_FACTORY = new DefaultChannelFactory();
-    private static final SourceFactory SOURCE_FACTORY = new DefaultSourceFactory();
-    private static final SinkFactory SINK_FACTORY = new DefaultSinkFactory();
 
     private final Map<String, AgentConfiguration> agentConfigMap;
     private final LinkedList<FlumeConfigurationError> errors;
@@ -504,49 +489,18 @@ public class FlumeConfiguration {
             Map<String, Context> newContextMap = new HashMap<>();
             ChannelConfiguration conf = null;
             /*
-             * The logic for the following code:
-             *
-             * Is it a known component?
-             *  -Yes: Get the configuration type and set its name to
-             *        config and set configSpecified to true.
-             *  -No.Look for config type for the given component:
-             *      -Config Found:
-             *        Set config to the type mentioned, set configSpecified to true
-             *      -No Config found:
-             *        Set config to OTHER, configSpecified to false,
-             *        do basic validation. Leave the context in the
-             *        contextMap to process later. Setting it to other returns
-             *        a vanilla configuration(Source/Sink/Channel Configuration),
-             *        which does basic syntactic validation. This object is not
-             *        put into the map, so the context is retained which can be
-             *        picked up - this is meant for older classes which don't
-             *        implement ConfigurableComponent.
+             * Components that set the `config` property to a custom configuration class
+             * are validated by that class and configured through `ConfigurableComponent`.
+             * The other components get the generic validation of their kind,
+             * and their context is kept to configure them through `Configurable`.
              */
             while (iter.hasNext()) {
                 String channelName = iter.next();
                 Context channelContext = channelContextMap.get(channelName);
                 // Context exists in map.
                 if (channelContext != null) {
-                    // Get the configuration object for the channel:
-                    String chType = getConfigurationType(
-                            channelContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
-                            type -> CHANNEL_FACTORY.getProvider(type).getName(),
-                            ChannelConfigurationType.class);
-                    boolean configSpecified = false;
-                    String config = null;
-                    // Not a known channel - cannot do specific validation to this channel
-                    if (chType == null) {
-                        config = channelContext.getString(CONFIG_CONFIG);
-                        if (config == null || config.isEmpty()) {
-                            config = "OTHER";
-                        } else {
-                            configSpecified = true;
-                        }
-                    } else {
-                        config = chType;
-                        configSpecified = true;
-                    }
-
+                    String config = channelContext.getString(CONFIG_CONFIG);
+                    boolean configSpecified = config != null && !config.isEmpty();
                     try {
                         conf = (ChannelConfiguration)
                                 ComponentConfigurationFactory.create(channelName, config, ComponentType.CHANNEL);
@@ -554,10 +508,10 @@ public class FlumeConfiguration {
                         if (conf != null) {
                             conf.configure(channelContext);
                         }
-                        if ((configSpecified && conf.isNotFoundConfigClass()) || !configSpecified) {
-                            newContextMap.put(channelName, channelContext);
-                        } else if (configSpecified) {
+                        if (configSpecified) {
                             channelConfigMap.put(channelName, conf);
+                        } else {
+                            newContextMap.put(channelName, channelContext);
                         }
                         if (conf != null) {
                             errorList.addAll(conf.getErrors());
@@ -600,26 +554,8 @@ public class FlumeConfiguration {
                 Context configFilterContext = configFilterContextMap.get(configFilterName);
                 if (configFilterContext != null) {
 
-                    // Get the configuration object for the channel:
-                    String chType = getConfigurationType(
-                            configFilterContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
-                            type -> ConfigFilterFactory.getProvider(type).getName(),
-                            ConfigFilterConfigurationType.class);
-                    boolean configSpecified = false;
-                    String config = null;
-                    // Not a known channel - cannot do specific validation to this channel
-                    if (chType == null) {
-                        config = configFilterContext.getString(CONFIG_CONFIG);
-                        if (config == null || config.isEmpty()) {
-                            config = "OTHER";
-                        } else {
-                            configSpecified = true;
-                        }
-                    } else {
-                        config = chType;
-                        configSpecified = true;
-                    }
-
+                    String config = configFilterContext.getString(CONFIG_CONFIG);
+                    boolean configSpecified = config != null && !config.isEmpty();
                     try {
                         conf = (ConfigFilterConfiguration) ComponentConfigurationFactory.create(
                                 configFilterName, config, ComponentType.CONFIG_FILTER);
@@ -627,10 +563,10 @@ public class FlumeConfiguration {
                         if (conf != null) {
                             conf.configure(configFilterContext);
                         }
-                        if ((configSpecified && conf.isNotFoundConfigClass()) || !configSpecified) {
-                            newContextMap.put(configFilterName, configFilterContext);
-                        } else if (configSpecified) {
+                        if (configSpecified) {
                             configFilterConfigMap.put(configFilterName, conf);
+                        } else {
+                            newContextMap.put(configFilterName, configFilterContext);
                         }
 
                         if (conf != null) {
@@ -671,45 +607,17 @@ public class FlumeConfiguration {
             Iterator<String> iter = sourceSet.iterator();
             SourceConfiguration srcConf = null;
             /*
-             * The logic for the following code:
-             *
-             * Is it a known component?
-             *  -Yes: Get the configuration type and set its name to
-             *        config and set configSpecified to true.
-             *  -No.Look for config type for the given component:
-             *      -Config Found:
-             *        Set config to the type mentioned, set configSpecified to true
-             *      -No Config found:
-             *        Set config to OTHER, configSpecified to false,
-             *        do basic validation. Leave the context in the
-             *        contextMap to process later. Setting it to other returns
-             *        a vanilla configuration(Source/Sink/Channel Configuration),
-             *        which does basic syntactic validation. This object is not
-             *        put into the map, so the context is retained which can be
-             *        picked up - this is meant for older classes which don't
-             *        implement ConfigurableComponent.
+             * Components that set the `config` property to a custom configuration class
+             * are validated by that class and configured through `ConfigurableComponent`.
+             * The other components get the generic validation of their kind,
+             * and their context is kept to configure them through `Configurable`.
              */
             while (iter.hasNext()) {
                 String sourceName = iter.next();
                 Context srcContext = sourceContextMap.get(sourceName);
-                String config = null;
-                boolean configSpecified = false;
                 if (srcContext != null) {
-                    String srcType = getConfigurationType(
-                            srcContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
-                            type -> SOURCE_FACTORY.getProvider(type).getName(),
-                            SourceConfigurationType.class);
-                    if (srcType == null) {
-                        config = srcContext.getString(CONFIG_CONFIG);
-                        if (config == null || config.isEmpty()) {
-                            config = "OTHER";
-                        } else {
-                            configSpecified = true;
-                        }
-                    } else {
-                        config = srcType;
-                        configSpecified = true;
-                    }
+                    String config = srcContext.getString(CONFIG_CONFIG);
+                    boolean configSpecified = config != null && !config.isEmpty();
                     try {
                         // Possible reason the configuration can fail here:
                         // Old component is configured directly using Context
@@ -727,10 +635,10 @@ public class FlumeConfiguration {
                             }
                             srcContext.put(CONFIG_CHANNELS, this.getSpaceDelimitedList(channels));
                         }
-                        if ((configSpecified && srcConf.isNotFoundConfigClass()) || !configSpecified) {
-                            newContextMap.put(sourceName, srcContext);
-                        } else if (configSpecified) {
+                        if (configSpecified) {
                             sourceConfigMap.put(sourceName, srcConf);
+                        } else {
+                            newContextMap.put(sourceName, srcContext);
                         }
                         if (srcConf != null) errorList.addAll(srcConf.getErrors());
                     } catch (ConfigurationException e) {
@@ -772,23 +680,10 @@ public class FlumeConfiguration {
             }
             Iterator<String> iter = sinkSet.iterator();
             /*
-             * The logic for the following code:
-             *
-             * Is it a known component?
-             *  -Yes: Get the configuration type and set its name to
-             *        config and set configSpecified to true.
-             *  -No.Look for config type for the given component:
-             *      -Config Found:
-             *        Set config to the type mentioned, set configSpecified to true
-             *      -No Config found:
-             *        Set config to OTHER, configSpecified to false,
-             *        do basic validation. Leave the context in the
-             *        contextMap to process later. Setting it to other returns
-             *        a vanilla configuration(Source/Sink/Channel Configuration),
-             *        which does basic syntactic validation. This object is not
-             *        put into the map, so the context is retained which can be
-             *        picked up - this is meant for older classes which don't
-             *        implement ConfigurableComponent.
+             * Components that set the `config` property to a custom configuration class
+             * are validated by that class and configured through `ConfigurableComponent`.
+             * The other components get the generic validation of their kind,
+             * and their context is kept to configure them through `Configurable`.
              */
             while (iter.hasNext()) {
                 String sinkName = iter.next();
@@ -798,25 +693,9 @@ public class FlumeConfiguration {
                     logger.warn("no context for sink{}", sinkName);
                     addError(sinkName, CONFIG_ERROR, ERROR);
                 } else {
-                    String config = null;
-                    boolean configSpecified = false;
-                    String sinkType = getConfigurationType(
-                            sinkContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
-                            type -> SINK_FACTORY.getProvider(type).getName(),
-                            SinkConfigurationType.class);
-                    if (sinkType == null) {
-                        config = sinkContext.getString(CONFIG_CONFIG);
-                        if (config == null || config.isEmpty()) {
-                            config = "OTHER";
-                        } else {
-                            configSpecified = true;
-                        }
-                    } else {
-                        config = sinkType;
-                        configSpecified = true;
-                    }
+                    String config = sinkContext.getString(CONFIG_CONFIG);
+                    boolean configSpecified = config != null && !config.isEmpty();
                     try {
-                        logger.debug("Creating sink: {} using {}", sinkName, config);
 
                         sinkConf = (SinkConfiguration)
                                 ComponentConfigurationFactory.create(sinkName, config, ComponentType.SINK);
@@ -827,10 +706,10 @@ public class FlumeConfiguration {
                             throw new ConfigurationException(
                                     "Channel " + sinkConf.getChannel() + " not in active set.");
                         }
-                        if ((configSpecified && sinkConf.isNotFoundConfigClass()) || !configSpecified) {
-                            newContextMap.put(sinkName, sinkContext);
-                        } else if (configSpecified) {
+                        if (configSpecified) {
                             sinkConfigMap.put(sinkName, sinkConf);
+                        } else {
+                            newContextMap.put(sinkName, sinkContext);
                         }
                         if (sinkConf != null) errorList.addAll(sinkConf.getErrors());
                     } catch (ConfigurationException e) {
@@ -873,8 +752,8 @@ public class FlumeConfiguration {
                 Context context = this.sinkGroupContextMap.get(sinkgroupName);
                 if (context != null) {
                     try {
-                        conf = (SinkGroupConfiguration) ComponentConfigurationFactory.create(
-                                sinkgroupName, "sinkgroup", ComponentType.SINKGROUP);
+                        conf = (SinkGroupConfiguration)
+                                ComponentConfigurationFactory.create(sinkgroupName, null, ComponentType.SINKGROUP);
 
                         conf.configure(context);
                         Set<String> groupSinks = validGroupSinks(sinkSet, usedSinks, conf);

@@ -25,7 +25,7 @@ import org.apache.flume.sink.SinkProcessorFactory;
 public class SinkProcessorConfiguration extends ComponentConfiguration {
     protected Set<String> sinks;
 
-    protected SinkProcessorConfiguration(String componentName) {
+    public SinkProcessorConfiguration(String componentName) {
         super(componentName);
         setType(SinkProcessorFactory.DEFAULT_TYPE);
     }
@@ -38,57 +38,5 @@ public class SinkProcessorConfiguration extends ComponentConfiguration {
 
     public void setSinks(Set<String> sinks) {
         this.sinks = sinks;
-    }
-
-    public enum SinkProcessorConfigurationType {
-        /**
-         * Load balancing channel selector
-         */
-        LOAD_BALANCE("org.apache.flume.conf.sink.LoadBalancingSinkProcessorConfiguration"),
-        /**
-         * Failover processor
-         *
-         * @see FailoverSinkProcessor
-         */
-        FAILOVER("org.apache.flume.conf.sink.FailoverSinkProcessorConfiguration"),
-
-        /**
-         * Standard processor
-         *
-         * @see DefaultSinkProcessor
-         */
-        DEFAULT(null);
-        private final String processorClassName;
-
-        private SinkProcessorConfigurationType(String processorClassName) {
-            this.processorClassName = processorClassName;
-        }
-
-        public String getSinkProcessorConfigurationType() {
-            return processorClassName;
-        }
-
-        @SuppressWarnings("unchecked")
-        public SinkProcessorConfiguration getConfiguration(String name) throws ConfigurationException {
-            Class<? extends SinkProcessorConfiguration> clazz;
-            SinkProcessorConfiguration instance = null;
-            try {
-                if (processorClassName != null) {
-                    clazz = (Class<? extends SinkProcessorConfiguration>) Class.forName(processorClassName);
-                    instance = clazz.getConstructor(String.class).newInstance(name);
-
-                } else {
-                    return new SinkProcessorConfiguration(name);
-                }
-            } catch (ClassNotFoundException e) {
-                // Could not find the configuration stub, do basic validation
-                instance = new SinkProcessorConfiguration(name);
-                // Let the caller know that this was created because of this exception.
-                instance.setNotFoundConfigClass();
-            } catch (Exception e) {
-                throw new ConfigurationException("Could not instantiate configuration!", e);
-            }
-            return instance;
-        }
     }
 }
