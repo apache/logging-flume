@@ -25,8 +25,6 @@ import org.apache.flume.conf.BasicConfigurationConstants;
 import org.apache.flume.conf.ComponentConfiguration;
 import org.apache.flume.conf.ComponentConfigurationFactory;
 import org.apache.flume.conf.ConfigurationException;
-import org.apache.flume.conf.sink.SinkProcessorConfiguration.SinkProcessorConfigurationType;
-import org.apache.flume.sink.SinkProcessorFactory;
 
 public class SinkGroupConfiguration extends ComponentConfiguration {
     private Context processorContext;
@@ -54,19 +52,10 @@ public class SinkGroupConfiguration extends ComponentConfiguration {
         Map<String, String> params = context.getSubProperties(BasicConfigurationConstants.CONFIG_SINK_PROCESSOR_PREFIX);
         processorContext = new Context();
         processorContext.putAll(params);
-        String spType = ComponentConfigurationFactory.getConfigurationType(
-                processorContext.getString(BasicConfigurationConstants.CONFIG_TYPE),
-                type -> SinkProcessorFactory.getProvider(type).getName(),
-                SinkProcessorConfigurationType.class);
-
-        if (spType != null) {
-            processorConf = (SinkProcessorConfiguration) ComponentConfigurationFactory.create(
-                    this.getComponentName() + "-processor", spType, ComponentType.SINK_PROCESSOR);
-            if (processorConf != null) {
-                processorConf.setSinks(new HashSet<String>(sinks));
-                processorConf.configure(processorContext);
-            }
-        }
+        processorConf = (SinkProcessorConfiguration) ComponentConfigurationFactory.create(
+                this.getComponentName() + "-processor", null, ComponentType.SINK_PROCESSOR);
+        processorConf.setSinks(new HashSet<String>(sinks));
+        processorConf.configure(processorContext);
         setConfigured();
     }
 

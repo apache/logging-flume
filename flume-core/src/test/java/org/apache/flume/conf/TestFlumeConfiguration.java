@@ -25,12 +25,15 @@ import static org.apache.flume.conf.FlumeConfigurationErrorType.PROPERTY_NAME_NU
 import static org.apache.flume.conf.FlumeConfigurationErrorType.PROPERTY_VALUE_NULL;
 import static org.junit.Assert.assertEquals;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
 import org.apache.flume.conf.FlumeConfiguration.AgentConfiguration;
 import org.apache.flume.conf.FlumeConfigurationError.ErrorOrWarning;
+import org.apache.flume.conf.sink.NullSinkConfiguration;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -125,6 +128,82 @@ public class TestFlumeConfiguration {
         AgentConfiguration agentConfiguration = conf.getConfigurationFor("agent1");
         Assert.assertNotNull(agentConfiguration);
         Assert.assertEquals(Collections.singleton("src0"), agentConfiguration.getSourceSet());
+    }
+
+    /**
+     * Components without a {@code config} property must be configured through their context.
+     */
+    @Test
+    public void testComponentsAreConfiguredThroughTheirContext() {
+        Properties properties = new Properties();
+        properties.put("agent1.channels", "ch0");
+        properties.put("agent1.channels.ch0.type", "memory");
+
+        properties.put("agent1.sources", "src0");
+        properties.put("agent1.sources.src0.type", "seq");
+        properties.put("agent1.sources.src0.channels", "ch0");
+
+        properties.put("agent1.sinks", "sink0 sink1");
+        properties.put("agent1.sinks.sink0.type", "logger");
+        properties.put("agent1.sinks.sink0.channel", "ch0");
+        properties.put("agent1.sinks.sink1.type", "org.apache.flume.sink.LoggerSink");
+        properties.put("agent1.sinks.sink1.channel", "ch0");
+
+        AgentConfiguration agentConfiguration = new FlumeConfiguration(properties).getConfigurationFor("agent1");
+        Assert.assertEquals(
+                Collections.singleton("ch0"),
+                agentConfiguration.getChannelContext().keySet());
+        Assert.assertEquals(
+                Collections.singleton("src0"),
+                agentConfiguration.getSourceContext().keySet());
+        Assert.assertEquals(
+                new HashSet<>(Arrays.asList("sink0", "sink1")),
+                agentConfiguration.getSinkContext().keySet());
+        Assert.assertTrue(agentConfiguration.getChannelConfigMap().isEmpty());
+        Assert.assertTrue(agentConfiguration.getSourceConfigMap().isEmpty());
+        Assert.assertTrue(agentConfiguration.getSinkConfigMap().isEmpty());
+    }
+
+    /**
+     * The {@code config} property selects a custom configuration class.
+     */
+    @Test
+    public void testCustomConfigurationClass() {
+        Properties properties = new Properties();
+        properties.put("agent1.channels", "ch0");
+        properties.put("agent1.channels.ch0.type", "memory");
+
+        properties.put("agent1.sinks", "sink0");
+        properties.put("agent1.sinks.sink0.type", "null");
+        properties.put("agent1.sinks.sink0.channel", "ch0");
+        properties.put("agent1.sinks.sink0.config", NullSinkConfiguration.class.getName());
+
+        AgentConfiguration agentConfiguration = new FlumeConfiguration(properties).getConfigurationFor("agent1");
+        Assert.assertTrue(agentConfiguration.getSinkContext().isEmpty());
+        ComponentConfiguration sinkConfiguration =
+                agentConfiguration.getSinkConfigMap().get("sink0");
+        Assert.assertTrue(sinkConfiguration instanceof NullSinkConfiguration);
+        Assert.assertEquals("sink0", sinkConfiguration.getComponentName());
+    }
+
+    /**
+     * A component whose custom configuration class does not exist is removed.
+     */
+    @Test
+    public void testMissingCustomConfigurationClass() {
+        Properties properties = new Properties();
+        properties.put("agent1.channels", "ch0");
+        properties.put("agent1.channels.ch0.type", "memory");
+
+        properties.put("agent1.sinks", "sink0 sink1");
+        properties.put("agent1.sinks.sink0.type", "null");
+        properties.put("agent1.sinks.sink0.channel", "ch0");
+        properties.put("agent1.sinks.sink0.config", "org.example.MissingConfiguration");
+        properties.put("agent1.sinks.sink1.type", "null");
+        properties.put("agent1.sinks.sink1.channel", "ch0");
+
+        AgentConfiguration agentConfiguration = new FlumeConfiguration(properties).getConfigurationFor("agent1");
+        Assert.assertEquals(Collections.singleton("sink1"), agentConfiguration.getSinkSet());
     }
 
     @Test

@@ -30,6 +30,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.flume.Context;
+import org.apache.flume.conf.channel.MemoryChannelConfiguration;
+import org.apache.flume.conf.configfilter.EnvironmentVariableConfigFilterConfiguration;
+import org.apache.flume.conf.sink.NullSinkConfiguration;
+import org.apache.flume.conf.source.jms.JMSSourceConfiguration;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -47,15 +51,17 @@ public class TestAgentConfiguration {
         PROPERTIES.put(SOURCES + ".s1.type", "s1_type");
         PROPERTIES.put(SOURCES + ".s1.channels", "c1");
         PROPERTIES.put(SOURCES + ".s2.type", "jms");
-        // The JMS source is not on the class path: select its configuration class explicitly
-        PROPERTIES.put(SOURCES + ".s2.config", "jms");
+        // Components with a custom configuration class
+        PROPERTIES.put(SOURCES + ".s2.config", JMSSourceConfiguration.class.getName());
         PROPERTIES.put(SOURCES + ".s2.channels", "c2");
         PROPERTIES.put(CHANNELS, "c1 c2");
         PROPERTIES.put(CHANNELS + ".c1.type", "c1_type");
         PROPERTIES.put(CHANNELS + ".c2.type", "memory");
+        PROPERTIES.put(CHANNELS + ".c2.config", MemoryChannelConfiguration.class.getName());
         PROPERTIES.put(SINKS, "k1 k2");
         PROPERTIES.put(SINKS + ".k1.type", "k1_type");
         PROPERTIES.put(SINKS + ".k2.type", "null");
+        PROPERTIES.put(SINKS + ".k2.config", NullSinkConfiguration.class.getName());
         PROPERTIES.put(SINKS + ".k1.channel", "c1");
         PROPERTIES.put(SINKS + ".k2.channel", "c2");
         PROPERTIES.put(AGENT + ".sinkgroups", "g1");
@@ -63,8 +69,8 @@ public class TestAgentConfiguration {
         PROPERTIES.put(AGENT + ".configfilters", "f1 f2");
         PROPERTIES.put(AGENT + ".configfilters.f1.type", "f1_type");
         PROPERTIES.put(AGENT + ".configfilters.f2.type", "env");
-        // The environment variable config filter is not on the class path: select its configuration class explicitly
-        PROPERTIES.put(AGENT + ".configfilters.f2.config", "env");
+        PROPERTIES.put(
+                AGENT + ".configfilters.f2.config", EnvironmentVariableConfigFilterConfiguration.class.getName());
     }
 
     @Test
