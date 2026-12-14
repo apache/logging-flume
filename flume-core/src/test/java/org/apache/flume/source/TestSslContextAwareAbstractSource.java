@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.flume.Context;
 import org.apache.flume.FlumeException;
-import org.apache.flume.sdk.test.TestKeyStores;
+import org.apache.flume.core.test.TestKeyStores;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;

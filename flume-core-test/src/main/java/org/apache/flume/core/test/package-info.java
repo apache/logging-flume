@@ -16,7 +16,7 @@
  */
 @Export
 @Version("2.0.0")
-package org.apache.flume.sdk.test;
+package org.apache.flume.core.test;
 
 import org.osgi.annotation.bundle.Export;
 import org.osgi.annotation.versioning.Version;

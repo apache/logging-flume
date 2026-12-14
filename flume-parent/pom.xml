@@ -245,7 +245,7 @@
 
       <dependency>
         <groupId>org.apache.flume</groupId>
-        <artifactId>flume-sdk-test</artifactId>
+        <artifactId>flume-core-test</artifactId>
         <version>${flume-project.version}</version>
         <scope>test</scope>
       </dependency>
