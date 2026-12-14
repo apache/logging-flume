@@ -69,7 +69,7 @@
     -->
     <module>flume-channels</module>
     <module>flume-sdk</module>
-    <module>flume-sdk-test</module>
+    <module>flume-core-test</module>
     <!-- Temporarily disable integration tests
     <module>flume-ng-tests</module>
     -->

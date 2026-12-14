@@ -25,8 +25,8 @@
     <relativePath>../flume-parent</relativePath>
   </parent>
 
-  <artifactId>flume-sdk-test</artifactId>
-  <name>Flume SDK Test</name>
+  <artifactId>flume-core-test</artifactId>
+  <name>Flume Core Test</name>
   <description>Test fixtures shared by the Flume modules.
   The fixtures live in `main`, so that they are packaged in a regular JAR instead of a test JAR.</description>
 
@@ -36,7 +36,7 @@
     <!-- `TestKeyStores.certificate()` hands out the `X509Certificate` it was built from, which SpotBugs
          reports as exposing internal representation. -->
     <spotbugs.maxAllowedViolations>1</spotbugs.maxAllowedViolations>
-    <module.name>org.apache.flume.sdk.test</module.name>
+    <module.name>org.apache.flume.core.test</module.name>
   </properties>
 
   <dependencies>
