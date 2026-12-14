@@ -261,6 +261,9 @@
 <p>Stop leaking exception details in <code>HTTPSource</code> error responses (<a href="https://github.com/apache/logging-flume/pull/442">442</a>)</p>
 </li>
 <li>
+<p>Fix the configuration of the <code>logger</code> sink, which ignored its properties, such as <code>maxBytesToLog</code>.</p>
+</li>
+<li>
 <p>Fix order-dependent resolution of configuration properties that reference other properties (<a href="https://github.com/apache/logging-flume/pull/437">437</a>)</p>
 </li>
 <li>
@@ -305,6 +308,9 @@
 </li>
 <li>
 <p>Remove the <code>SourceType</code>, <code>SinkType</code>, <code>ChannelType</code>, <code>ChannelSelectorType</code>, <code>SinkProcessorType</code>, <code>ConfigFilterType</code>, <code>InterceptorType</code>, <code>EventSerializerType</code>, <code>EventDeserializerType</code>, <code>PathManagerType</code> and <code>ChannelSelectorConfiguration.ChannelSelectorConfigurationType</code> enums and the <code>ComponentWithClassName</code> interface. The <code>type</code> aliases of components are only provided by the <code>org.apache.flume.spi</code> service providers: the <code>irc</code> and <code>asynchbase</code> sinks and the <code>hadoop</code> configuration filter must be configured with their fully qualified class name. A fully qualified class name used as <code>type</code> only receives the generic configuration validation.</p>
+</li>
+<li>
+<p>Remove the <code>ChannelConfigurationType</code>, <code>SourceConfigurationType</code>, <code>SinkConfigurationType</code>, <code>SinkProcessorConfigurationType</code> and <code>ConfigFilterConfigurationType</code> enums and <code>ComponentConfiguration.isNotFoundConfigClass()</code>: none of the configuration classes they referenced existed. Components are validated by the generic configuration of their kind, unless their <code>config</code> property names a custom configuration class.</p>
 </li>
 <li>
 <p>Remove the components depending on the Hadoop ecosystem: the HDFS, Hive, HBase and Kudu sinks</p>
