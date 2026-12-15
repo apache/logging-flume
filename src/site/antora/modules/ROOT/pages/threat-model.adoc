@@ -174,7 +174,7 @@ The following adversaries are explicitly **out of scope**; a report relying on a
 * A malicious destination of a sink, such as a hostile database or message broker: sink destinations are configured by trusted users.
 * An adversary observing side channels, such as the timing or memory behavior of the agent.
 * An adversary who relies on an **active sink** re-interpreting well-formed output (see <<threat-sinks-passive-active>>).
-* An adversary able to send a volume of events that exceeds the capacity the deployment was sized for: provisioning an agent for its expected load is the deployer's responsibility.
+* An adversary able to send a volume of events, or events of a size, that exceeds the capacity the deployment was sized for: provisioning an agent for its expected load is the deployer's responsibility.
 
 [#threat-threats]
 == Threats
@@ -199,8 +199,8 @@ It is up to the deployer to use components that provide the acknowledgements req
 
 Denial of service (https://cwe.mitre.org/data/definitions/400.html[CWE-400])::
 +
-* The resources used by Flume to process an event **must** be bounded by the limits configured by the operator.
-A single event that causes unbounded memory allocation, or that causes CPU usage that grows super-linearly with its size, is a vulnerability.
+* A single event that causes Flume to allocate memory, or to spend CPU time, out of proportion to its size is a vulnerability: for example, an allocation sized from a length the event declares, decompression without a limit, or processing that grows super-linearly with the event's size.
+* Buffering the bytes an event actually contains, even when no size limit is configured, costs the sender as much as the agent and is a sizing concern (see <<threat-adversary>>).
 * It is up to the deployer to size the channels, the batches and the agent itself for the expected load, and to configure the size limits of each source.
 * Flooding an agent with a volume of events it was not sized for is out of scope (see <<threat-adversary>>).
 
