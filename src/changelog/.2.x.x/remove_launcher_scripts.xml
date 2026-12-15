@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns="https://logging.apache.org/xml/ns"
+       xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
+       type="removed">
+  <description format="asciidoc">Remove the `flume-ng`, `flume-ng.cmd` and `flume-ng.ps1` launcher scripts and the `flume-env.sh` and `flume-env.ps1` templates: Flume agents run with `java -jar`, and JVM options are set on the `java` command line or in the `JDK_JAVA_OPTIONS` environment variable</description>
+</entry>

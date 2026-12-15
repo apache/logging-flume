@@ -384,7 +384,7 @@ source for replacement values.
 For example::::
   $ NC++_++PORT=44444 java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf --name a1
 
-Note the above is just an example, environment variables can be configured in other ways, including being set in [.title-ref]#conf/flume-env.sh#.
+Note the above is just an example, environment variables can be configured in other ways.
 
 As noted, system properties are also supported, so the configuration:
 
@@ -459,8 +459,8 @@ In order to enable logging of event and configuration-related data, some Java sy
 must be set in addition to log4j properties.
 
 To enable configuration-related logging, set the Java system property
-`-Dorg.apache.flume.log.printconfig=true`. This can either be passed on the command line or by
-setting this in the `JAVA++_++OPTS` variable in _flume-env.sh_.
+`-Dorg.apache.flume.log.printconfig=true`. This can either be passed on the `java` command line or by
+setting it in the `JDK++_++JAVA++_++OPTIONS` environment variable.
 
 To enable data logging, set the Java system property `-Dorg.apache.flume.log.rawdata=true`
 in the same way described above. For most components, the log4j logging level must also be set to
@@ -1542,14 +1542,14 @@ Excluded cipher suites will be excluded from this list if provided.
 |flume.ssl.exclude.cipherSuites |FLUME++_++SSL++_++EXCLUDE++_++CIPHERSUITES |Cipher suites to exclude when calculating enabled cipher suites. A comma (,) separated list.
 |===
 
-The SSL system properties can either be passed on the command line or by setting the `JAVA++_++OPTS`
-environment variable in _conf/flume-env.sh_. (Although, using the command line is inadvisable because
+The SSL system properties can either be passed on the `java` command line or by setting the
+`JDK++_++JAVA++_++OPTIONS` environment variable. (Although, using the command line is inadvisable because
 the commands including the passwords will be saved to the command history.)
 
 [source,properties]
 ----
-export JAVA_OPTS="$JAVA_OPTS -Djavax.net.ssl.keyStore=/path/to/keystore.jks"
-export JAVA_OPTS="$JAVA_OPTS -Djavax.net.ssl.keyStorePassword=password"
+export JDK_JAVA_OPTIONS="$JDK_JAVA_OPTIONS -Djavax.net.ssl.keyStore=/path/to/keystore.jks"
+export JDK_JAVA_OPTIONS="$JDK_JAVA_OPTIONS -Djavax.net.ssl.keyStorePassword=password"
 ----
 
 Flume uses the system properties defined in JSSE (Java Secure Socket Extension), so this is
@@ -1558,8 +1558,8 @@ means that the passwords can be seen in the process list. For cases where it is 
 it is also be possible to define the parameters in environment variables. Flume initializes
 the JSSE system properties from the corresponding environment variables internally in this case.
 
-The SSL environment variables can either be set in the shell environment before
-starting Flume or in _conf/flume-env.sh_. (Although, using the command line is inadvisable because
+The SSL environment variables can be set in the shell environment before
+starting Flume. (Although, using the command line is inadvisable because
 the commands including the passwords will be saved to the command history.)
 
 [source,properties]
@@ -5817,7 +5817,7 @@ JSON::
 Here the `a1.sources.r1.keystorePassword` configuration property will get the value of the `my++_++keystore++_++password`
 environment variable. One way to set the environment variable is to run flume agent like this:
 
-`$ my++_++keystore++_++password=Secret123 bin/flume-ng agent --conf conf --conf-file example.conf ...`
+`$ my++_++keystore++_++password=Secret123 java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf ...`
 
 === External Process Config Filter
 
@@ -6273,11 +6273,11 @@ not treated as failures either, so they do not cause the batch to be rolled back
 
 === JMX Reporting
 
-JMX Reporting can be enabled by specifying JMX parameters in the JAVA++_++OPTS environment variable using
-flume-env.sh, like
+JMX Reporting can be enabled by specifying JMX parameters on the `java` command line or in the
+`JDK++_++JAVA++_++OPTIONS` environment variable, like
 
 ____
-export JAVA++_++OPTS="-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=5445 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
+export JDK++_++JAVA++_++OPTIONS="-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=5445 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
 ____
 
 NOTE: The sample above disables the security. To enable Security, please refer https://docs.oracle.com/javase/6/docs/technotes/guides/management/agent.html
@@ -6288,7 +6288,7 @@ Flume can also report these metrics to
 Ganglia 3 or Ganglia 3.1 metanodes. To report metrics to Ganglia, a flume agent
 must be started with this support. The Flume agent has to be started by passing
 in the following parameters as system properties prefixed by `flume.monitoring.`,
-and can be specified in the flume-env.sh:
+on the `java` command line or in the `JDK++_++JAVA++_++OPTIONS` environment variable:
 
 [cols=",,",options="header",]
 |===
@@ -6890,46 +6890,3 @@ volunteers come forward who will maintain them.
 ==== Log4j 1.x Appender
 The Log4j 1.x Appender was retired since Log4j 1 has not been supported since 2015.
 
-////
-Flume has a fully plugin-based architecture. While Flume ships with many
-out-of-the-box sources, channels, sinks, serializers, and the like, many
-implementations exist which ship separately from Flume.
-
-While it has always been possible to include custom Flume components by
-adding their jars to the FLUME++_++CLASSPATH variable in the flume-env.sh file,
-Flume now supports a special directory called `plugins.d` which automatically
-picks up plugins that are packaged in a specific format. This allows for easier
-management of plugin packaging issues as well as simpler debugging and
-troubleshooting of several classes of issues, especially library dependency
-conflicts.
-
-===== The plugins.d directory
-
-The `plugins.d` directory is located at `$FLUME++_++HOME/plugins.d`. At startup
-time, the `flume-ng` start script looks in the `plugins.d` directory for
-plugins that conform to the below format and includes them in proper paths when
-starting up `java`.
-
-===== Directory layout for plugins
-
-Each plugin (subdirectory) within `plugins.d` can have up to three
-sub-directories:
-
-. lib - the plugin's jar(s)
-. libext - the plugin's dependency jar(s)
-. native - any required native libraries, such as `.so` files
-
-Example of two plugins within the plugins.d directory:
-
-[source,none]
-----
-plugins.d/
-plugins.d/custom-source-1/
-plugins.d/custom-source-1/lib/my-source.jar
-plugins.d/custom-source-1/libext/spring-core-2.5.6.jar
-plugins.d/custom-source-2/
-plugins.d/custom-source-2/lib/custom.jar
-plugins.d/custom-source-2/native/gettext.so
-----
-
-////
