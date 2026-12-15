@@ -1,0 +1,259 @@
+////
+    Licensed to the Apache Software Foundation (ASF) under one or more
+    contributor license agreements.  See the NOTICE file distributed with
+    this work for additional information regarding copyright ownership.
+    The ASF licenses this file to You under the Apache License, Version 2.0
+    (the "License"); you may not use this file except in compliance with
+    the License.  You may obtain a copy of the License at
+
+         https://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+////
+
+[#threat]
+= Threat model
+
+Apache Flume is maintained by https://logging.apache.org[Apache Logging Services], and its threat model follows the same structure as the https://logging.apache.org/security.html[threat model of the Logging Services frameworks].
+Flume, however, is not a library embedded in an application: a Flume **agent** is a long-running service that receives events from **sources**, buffers them in **channels**, and delivers them through **sinks**.
+The following sections clarify the assumptions regarding the deployment of an agent, the origin and trustworthiness of the data it processes, and the capabilities assumed of potential adversaries.
+Vulnerability reports that do not adhere to these assumptions will not be accepted.
+
+This threat model applies to the Flume agent and to the components released from the other Flume repositories (see xref:subprojects.adoc[Subprojects]).
+A component **may** document additional assumptions specific to it, but it cannot relax the ones stated here.
+
+[#threat-deployment]
+== Deployment
+
+Flume agents are deployed in a **secure network**: a network where only trusted infrastructure (applications, log shippers, other Flume agents and the destinations of the sinks) can reach the agent, and where traffic cannot be observed or modified by untrusted parties.
+
+It follows that:
+
+* **Transport security** (encryption, peer authentication, and authorization of the clients connecting to a source) is the **deployer's responsibility**.
+Some components offer TLS or authentication options, but Flume does not depend on them for its security guarantees, and their absence or misconfiguration is **not** a vulnerability.
+* Agents **must not** be exposed to untrusted networks, such as the public internet.
+* The monitoring endpoints (the HTTP, Prometheus and Ganglia monitoring services) are unauthenticated and are reachable only from the secure network.
+
+[#threat-users]
+== User types
+
+Flume distinguishes two kinds of users:
+
+Trusted Users::
++
+Operators, who deploy and configure the agents, and developers, who write the applications that send events to Flume or extend Flume with custom components, are considered **trusted** users.
+They have unrestricted access to all the features of Flume and the environment it is deployed to.
+
+Untrusted Users::
++
+All the other users are considered untrusted.
+In particular, the users of the applications whose events are collected by Flume are untrusted.
+
+[#threat-inputs]
+== Inputs
+
+A Flume agent reads data from multiple inputs.
+Each input is classified by **who controls it**, since that determines whether Flume can trust the data and how it must handle it.
+
+[#threat-inputs-configuration]
+=== Configuration (operator-controlled)
+
+Configuration is supplied by the **operator** and is **trusted**.
+It comprises:
+
+* The agent configuration, regardless of the configuration source it is read from (a file, the classpath, or an HTTP server).
+* The values resolved by configuration filters, such as environment variables or the output of the command run by the external process configuration filter.
+* The command line, the environment variables and the system properties of the agent process.
+* The classpath of the agent, including all the plugins it contains.
+
+To maintain security, the following responsibilities fall on the deployer:
+
+* Ensure that untrusted parties do not have write access to these resources.
+* Ensure that the configuration is only fetched over **confidential** channels.
+The HTTP configuration source is only as trustworthy as the server it reads from and the network between them.
+* Treat the agent configuration as a file that may contain secrets.
+
+Since the configuration is trusted, the following are **features** and not vulnerabilities:
+
+* The `exec` source runs the command given in the configuration.
+* The external process configuration filter runs the command given in the configuration.
+* Any component on the classpath can be instantiated by the configuration.
+
+[#threat-inputs-topology]
+=== Topology and routing (operator-controlled)
+
+The **topology** of an agent is the part of the configuration that decides how events flow: the names of the components, the channel selectors, the sink processors, the interceptors, and the patterns used by them, such as the regular expressions of the regex interceptors or the header names used by a multiplexing channel selector.
+Topology is chosen by the operator and is **trusted**.
+
+An operator that applies a pattern to untrusted event content is responsible for choosing a pattern that is safe for that content.
+For example, a regular expression vulnerable to catastrophic backtracking (https://cwe.mitre.org/data/definitions/1333.html[CWE-1333]) is a configuration error, not a vulnerability in Flume.
+
+[#threat-inputs-structural]
+=== Header names (developer-controlled)
+
+The **names** of event headers are structural identifiers and are **trusted**.
+They are chosen by the developer of the application that produces the event, or by the operator when a source or an interceptor sets the header.
+They are expected to be constants, rather than values derived from untrusted data.
+
+Because these names are trusted, Flume **may** reject an event with a malformed header name instead of silently altering it: a malformed header name is a programming error.
+Routing untrusted data into a header name is application misuse and is **out of scope**.
+
+[#threat-inputs-content]
+=== Event content (user-controlled)
+
+Event content is the data Flume transports on behalf of the applications it collects from, and it is **not trusted**.
+It comprises:
+
+* The bytes received by a network source, such as the `syslog` or `netcat` sources.
+* The contents of the files read by a file-based source, such as the `taildir` source, and the output of the command run by the `exec` source.
+* The **body** of every event.
+* The **values** of event headers, whether they are received from a client or extracted from the event content by a source or an interceptor (for example the host name parsed from a syslog message).
+
+Flume accepts arbitrary content and **must not** lose events because of it; see <<threat-reliability>>.
+
+[NOTE]
+====
+The **paths**, **names** and **permissions** of the files and directories read by a file-based source are chosen by the operator and are **trusted**; only their **contents** are untrusted.
+An operator that lets untrusted parties create or rename files in a directory read by Flume extends to them the trust of the configuration.
+====
+
+[#threat-sinks]
+== Sinks and storage
+
+The destinations an agent writes to are defined by the **operator** as part of the configuration and are therefore **trusted**.
+This includes the destinations of the sinks (files, other Flume agents, databases, message brokers) and the storage of the channels (such as the data and checkpoint directories of the `file` channel).
+
+[#threat-sinks-destination]
+=== Destination integrity (operator-controlled)
+
+It follows that:
+
+* Ensuring that untrusted parties do not have write access to a destination or to the storage of a channel is a **deployer responsibility**, exactly as it is for the configuration.
+* An adversary who can write to a destination or to the storage of a channel can already tamper with the events directly.
+Flume does **not** defend storage it has been configured to trust, and a report that assumes such write access is **out of scope**.
+* A sink that builds its destination from event headers, such as a file path containing a `%{header}` escape sequence, uses data that may be untrusted.
+Selecting which headers to use is the operator's decision, and the trustworthiness of their values is the operator's responsibility.
+
+[#threat-sinks-passive-active]
+=== Passive and active sinks
+
+Flume is responsible for delivering events **in the format the configured serializer emits**.
+The text serializers, such as `text` and `header_and_text`, emit plain text meant for human consumption and give **no** guarantee that the content of one event cannot be mistaken for another event.
+
+The distinction between **passive** and **active** sinks described in the https://logging.apache.org/security.html[Logging Services threat model] applies to Flume as well: defending against a downstream consumer that re-interprets well-formed output in another language, such as a terminal that executes ANSI escape sequences, is **out of scope**.
+
+[#threat-adversary]
+== Adversary capabilities
+
+The threats listed below are evaluated against an adversary with a well-defined and limited set of capabilities.
+A report that requires a capability not listed here is **not** considered a vulnerability.
+
+In-scope adversary::
++
+An in-scope adversary is any party whose data reaches Flume **exclusively** as event content, as described in <<threat-inputs-content>>.
+Such an adversary is assumed to be able to:
++
+* Submit arbitrary byte sequences as event content, including malformed text encodings, malformed records for the protocol of the source, and control characters (such as `CR`, `LF` and `NUL`).
+* Submit content that exceeds the size limits configured for a source, such as an overlong line or an overlong syslog message.
+* Submit content that resembles the syntax interpreted by Flume, such as the `%{header}` escape sequences of the sinks.
+
+Out-of-scope adversary::
++
+The following adversaries are explicitly **out of scope**; a report relying on any of these capabilities will not be accepted:
++
+* A network adversary, able to connect to the ports of an agent, to observe or modify its traffic, or to impersonate another host: agents are deployed in a secure network (see <<threat-deployment>>).
+* An adversary able to modify the configuration, the environment, or the classpath of an agent: these are trusted inputs (see <<threat-inputs-configuration>>).
+* An adversary able to influence the topology of an agent, such as the patterns used by its interceptors (see <<threat-inputs-topology>>).
+* An adversary able to control the names of event headers: these are developer-controlled, trusted identifiers (see <<threat-inputs-structural>>). Populating them from untrusted data is application misuse.
+* An adversary able to execute arbitrary code in the agent process. This includes code introduced through plugins and custom components.
+* An adversary with write access to the files and directories read by a file-based source, other than to their contents, or to the storage of a channel, or to the destination of a sink (see <<threat-sinks-destination>>).
+* A malicious destination of a sink, such as a hostile database or message broker: sink destinations are configured by trusted users.
+* An adversary observing side channels, such as the timing or memory behavior of the agent.
+* An adversary who relies on an **active sink** re-interpreting well-formed output (see <<threat-sinks-passive-active>>).
+* An adversary able to send a volume of events that exceeds the capacity the deployment was sized for: provisioning an agent for its expected load is the deployer's responsibility.
+
+[#threat-threats]
+== Threats
+
+These are the most commonly encountered threats for users of Flume:
+
+[#threat-reliability]
+Event loss (https://cwe.mitre.org/data/definitions/778.html[CWE-778])::
++
+Flume is designed to **reliably** move events from sources to sinks, and its central security guarantee is that **event content cannot cause the loss of events**.
+Regarding this threat:
++
+* Flume **must not** silently discard an event because of its content.
+Content that exceeds a configured size limit is handled according to the documented policy of the source and never silently dropped.
+For example, the `syslog` sources truncate the message and mark the event as incomplete, while the `netcat` source reports the failure to the client.
+* Flume **must not** acknowledge an event to its producer, or mark its input as consumed, before the event is committed to a channel.
+* Event content **must not** cause a source, a channel, or a sink to stop processing other events, for example by crashing the agent or one of its threads.
+* The `memory` channel loses the events it contains if the agent stops, and is not suitable when reliability is required.
+Use a durable channel, such as the `file` channel, instead.
+* Reliability along the entire pipeline also depends on the producers and the destinations.
+It is up to the deployer to use components that provide the acknowledgements required by the deployment.
+
+Denial of service (https://cwe.mitre.org/data/definitions/400.html[CWE-400])::
++
+* The resources used by Flume to process an event **must** be bounded by the limits configured by the operator.
+A single event that causes unbounded memory allocation, or that causes CPU usage that grows super-linearly with its size, is a vulnerability.
+* It is up to the deployer to size the channels, the batches and the agent itself for the expected load, and to configure the size limits of each source.
+* Flooding an agent with a volume of events it was not sized for is out of scope (see <<threat-adversary>>).
+
+Log injection (https://cwe.mitre.org/data/definitions/117.html[CWE-117])::
++
+* Line-oriented sources, such as the `netcat` source, the `syslog` sources and the `taildir` source, split their input on line terminators **by design**: content that contains a line terminator becomes multiple events.
+Producers that need to transport multi-line content must use a source with explicit framing.
+* The text serializers do **not** protect against log injection; see <<threat-sinks-passive-active>>.
+
+Code injection (https://cwe.mitre.org/data/definitions/94.html[CWE-94])::
++
+* Flume does **not** interpret event content as code, as configuration, or as a lookup expression.
+The escape sequences of the sinks are only expanded in the configuration, never in the values they are replaced with.
+* The commands run by the `exec` source and by the external process configuration filter are part of the trusted configuration (see <<threat-inputs-configuration>>).
+
+Deserialization of untrusted data (https://cwe.mitre.org/data/definitions/502.html[CWE-502])::
++
+Flume **does not** use Java serialization, JNDI lookups, or any other mechanism that instantiates arbitrary classes from event content.
+Event bodies are transported as opaque byte arrays.
+The JNDI-related vulnerabilities listed on the xref:security.adoc[Security page] were fixed by restricting the JNDI names allowed in the configuration of the JMS source.
+
+Information disclosure (https://cwe.mitre.org/data/definitions/200.html[CWE-200])::
++
+Since Flume transports the data it is given by design:
++
+* It is up to the deployer to protect the configuration, the storage of the channels, the destinations of the sinks, and the network the agent runs in from unauthorized access.
+* The encryption of the `file` channel protects its data from an adversary who later reads the storage media.
+It does **not** protect the data from an adversary with access to the agent process or its configuration.
+* The monitoring endpoints expose operational metrics without authentication and must only be reachable from the secure network.
+* **Data masking** is out of scope for Flume.
+It is up to the producers to ensure that sensitive data is removed **before** it is sent to Flume.
+
+Supply chain attacks (https://cwe.mitre.org/data/definitions/1357.html[CWE-1357])::
++
+* Apache Flume **does** check the quality of its dependencies.
+* A vulnerability in a dependency is a vulnerability in Flume only if it can be reached through the inputs described in <<threat-inputs-content>>.
+* All Apache Flume releases are signed with one of the keys in the Logging Services PMC
+https://downloads.apache.org/logging/KEYS[KEYS file].
+We do **not** support artifacts that do not have a valid signature, and we encourage users to always check the integrity of the downloaded components.
+Additional information on how to verify release signatures is available on the xref:download.adoc[Download page].
+
+[#threat-revision]
+== Revising this threat model
+
+This threat model reflects the current design of Flume.
+It is **not** immutable: a revision is required whenever a change to Flume invalidates an assumption stated above.
+In particular, this document must be revisited when any of the following becomes true:
+
+* A new component is added that reads a kind of input not yet covered by <<threat-inputs>>.
+* An existing component begins to accept input from a new origin, changing whether that input is trusted or untrusted.
+* A component starts to interpret event content, for example as an expression or as a destination.
+* A security-relevant default changes, or a configuration option that affects the security posture is added or removed.
+* A vulnerability report cannot be cleanly classified as either in scope or out of scope using the assumptions above.
+
+Internal refactors that do not change any of the above do **not** require a revision.
+Proposed changes to this document are reviewed by the Apache Logging Services PMC.

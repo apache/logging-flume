@@ -23,7 +23,9 @@ Binary patches are never provided. If you need to apply a source code patch, use
 
 If you need help on building or configuring Flume or other help on following the instructions to mitigate the known vulnerabilities listed here, please subscribe to, and send your questions to the public Flume Users mailing list.
 
-If you have encountered an unlisted security vulnerability or other unexpected behaviour that has security impact, or if the descriptions here are incomplete, please report them privately to the mailto:private@flume.apche.org[Flume SecurityTeam]. Thank you!
+Before reporting a vulnerability, please check that it is in scope of the xref:threat-model.adoc[Flume threat model].
+
+If you have encountered an unlisted security vulnerability or other unexpected behaviour that has security impact, or if the descriptions here are incomplete, please report them privately to the mailto:security@logging.apache.org[Apache Logging Services Security Team]. Thank you!
 
 *Fixed in Flume 1.11.0*
 
