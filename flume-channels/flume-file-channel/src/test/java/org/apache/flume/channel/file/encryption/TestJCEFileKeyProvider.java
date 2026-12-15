@@ -68,7 +68,7 @@ public class TestJCEFileKeyProvider {
         Context context = new Context(
                 EncryptionTestUtils.configureForKeyStore(keyStoreFile, keyStorePasswordFile, keyAliasPassword));
         Context keyProviderContext = new Context(context.getSubProperties(EncryptionConfiguration.KEY_PROVIDER + "."));
-        KeyProvider keyProvider = KeyProviderFactory.getInstance(KeyProviderType.JCEKSFILE.name(), keyProviderContext);
+        KeyProvider keyProvider = KeyProviderFactory.getInstance("JCEKSFILE", keyProviderContext);
         testKeyProvider(keyProvider);
     }
 
@@ -78,7 +78,7 @@ public class TestJCEFileKeyProvider {
         Context context = new Context(
                 EncryptionTestUtils.configureForKeyStore(keyStoreFile, keyStorePasswordFile, keyAliasPassword));
         Context keyProviderContext = new Context(context.getSubProperties(EncryptionConfiguration.KEY_PROVIDER + "."));
-        KeyProvider keyProvider = KeyProviderFactory.getInstance(KeyProviderType.JCEKSFILE.name(), keyProviderContext);
+        KeyProvider keyProvider = KeyProviderFactory.getInstance("JCEKSFILE", keyProviderContext);
         testKeyProvider(keyProvider);
     }
 

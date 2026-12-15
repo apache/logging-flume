@@ -14,19 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.flume.channel.file.encryption;
+/**
+ * Service provider interfaces of the file channel encryption.
+ *
+ * <p>Register implementations in {@code META-INF/services}.</p>
+ */
+@Export
+@Version("2.0.0")
+package org.apache.flume.channel.file.encryption.spi;
 
-public enum KeyProviderType {
-    JCEKSFILE(JCEFileKeyProvider.Builder.class),
-    OTHER(null);
-
-    private final Class<? extends KeyProvider.Builder> keyProviderClass;
-
-    KeyProviderType(Class<? extends KeyProvider.Builder> keyStoreProviderClass) {
-        this.keyProviderClass = keyStoreProviderClass;
-    }
-
-    public Class<? extends KeyProvider.Builder> getBuilderClass() {
-        return keyProviderClass;
-    }
-}
+import org.osgi.annotation.bundle.Export;
+import org.osgi.annotation.versioning.Version;

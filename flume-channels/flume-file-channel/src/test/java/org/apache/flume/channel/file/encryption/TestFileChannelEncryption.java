@@ -80,8 +80,8 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
         Map<String, String> overrides = getOverrides();
         Map<String, String> encryptionProps =
                 EncryptionTestUtils.configureForKeyStore(keyStoreFile, keyStorePasswordFile, keyAliasPassword);
-        encryptionProps.put(EncryptionConfiguration.KEY_PROVIDER, KeyProviderType.JCEKSFILE.name());
-        encryptionProps.put(EncryptionConfiguration.CIPHER_PROVIDER, CipherProviderType.AESCTRNOPADDING.name());
+        encryptionProps.put(EncryptionConfiguration.KEY_PROVIDER, "JCEKSFILE");
+        encryptionProps.put(EncryptionConfiguration.CIPHER_PROVIDER, "AESCTRNOPADDING");
         encryptionProps.put(EncryptionConfiguration.ACTIVE_KEY, "key-1");
         for (String key : encryptionProps.keySet()) {
             overrides.put(EncryptionConfiguration.ENCRYPTION_PREFIX + "." + key, encryptionProps.get(key));
@@ -260,7 +260,7 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
             channel = createFileChannel(overrides);
             Assert.fail();
         } catch (FlumeException ex) {
-            Assert.assertEquals("java.lang.ClassNotFoundException: invalid", ex.getMessage());
+            Assert.assertTrue(ex.getMessage(), ex.getMessage().startsWith("Unknown key provider type invalid"));
         }
     }
 
@@ -274,7 +274,9 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
             channel = createFileChannel(overrides);
             Assert.fail();
         } catch (FlumeException ex) {
-            Assert.assertEquals("Unable to instantiate Builder from java.lang.String", ex.getMessage());
+            Assert.assertTrue(
+                    ex.getMessage(),
+                    ex.getMessage().endsWith("does not implement " + KeyProvider.Builder.class.getName()));
         }
     }
 

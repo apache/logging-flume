@@ -17,6 +17,14 @@
 /**
  * Contains types used only by Flume modules to look up component providers.
  *
- * <p>These types are not exported via JPMS and are not available to third-party modules.</p>
+ * <p>These types are not part of the public API.
+ * Via JPMS they are only exported to the Flume modules that define their own component kinds.</p>
  */
+@Export
+@ExportTo("org.apache.flume.flume.file.channel")
+@Version("2.0.0")
 package org.apache.flume.spi.internal;
+
+import aQute.bnd.annotation.jpms.ExportTo;
+import org.osgi.annotation.bundle.Export;
+import org.osgi.annotation.versioning.Version;
