@@ -34,7 +34,10 @@ Flume agents are deployed in a **secure network**: a network where only trusted 
 It follows that:
 
 * **Transport security** (encryption, peer authentication, and authorization of the clients connecting to a source) is the **deployer's responsibility**.
-Some components offer TLS or authentication options, but Flume does not depend on them for its security guarantees, and their absence or misconfiguration is **not** a vulnerability.
+Flume does not depend on it, and the absence of such an option, or leaving it disabled, is **not** a vulnerability.
+* When a security feature is **enabled**, Flume must provide the protection it documents: TLS must protect the confidentiality and integrity of the traffic and authenticate the peer as configured, authentication must reject unauthenticated clients, and the encryption of the `file` channel must protect the confidentiality of the stored events.
+An insecure default within an enabled feature is a vulnerability; an explicit opt-out chosen by the operator is not.
+These features do not extend the guarantees to availability: an agent remains deployed in a secure network.
 * Agents **must not** be exposed to untrusted networks, such as the public internet.
 * The monitoring endpoints (the HTTP, Prometheus and Ganglia monitoring services) are unauthenticated and are reachable only from the secure network.
 
@@ -160,12 +163,20 @@ Such an adversary is assumed to be able to:
 * Submit arbitrary byte sequences as event content, including malformed text encodings, malformed records for the protocol of the source, and control characters (such as `CR`, `LF` and `NUL`).
 * Submit content that exceeds the size limits configured for a source, such as an overlong line or an overlong syslog message.
 * Submit content that resembles the syntax interpreted by Flume, such as the `%{header}` escape sequences of the sinks.
++
+[#threat-adversary-features]
+In addition, when a security feature is **enabled** (see <<threat-deployment>>), the following adversaries are in scope, each only against the guarantee of the feature it targets:
++
+* A network adversary able to observe, modify or impersonate the traffic of a connection for which TLS is enabled, against the confidentiality, integrity and peer authentication that TLS provides.
+* A client that is not authenticated, against a source or endpoint on which authentication is enabled.
+* An adversary with read-only access to the storage of a `file` channel that has encryption enabled, but not to the agent process, its configuration or its key store, against the confidentiality of the stored events.
 
 Out-of-scope adversary::
 +
 The following adversaries are explicitly **out of scope**; a report relying on any of these capabilities will not be accepted:
 +
-* A network adversary, able to connect to the ports of an agent, to observe or modify its traffic, or to impersonate another host: agents are deployed in a secure network (see <<threat-deployment>>).
+* A network adversary, able to connect to the ports of an agent, to observe or modify its traffic, or to impersonate another host, except against an enabled security feature (see <<threat-adversary-features>>): agents are deployed in a secure network (see <<threat-deployment>>).
+* An adversary targeting the availability of an agent, even through an enabled security feature: exhausting connections, threads or memory, including before a TLS or authentication handshake completes, remains a deployment and sizing concern.
 * An adversary able to modify the configuration, the environment, or the classpath of an agent: these are trusted inputs (see <<threat-inputs-configuration>>).
 * An adversary able to influence the topology of an agent, such as the patterns used by its interceptors (see <<threat-inputs-topology>>).
 * An adversary able to control the names of event headers: these are developer-controlled, trusted identifiers (see <<threat-inputs-structural>>). Populating them from untrusted data is application misuse.
@@ -227,7 +238,7 @@ Information disclosure (https://cwe.mitre.org/data/definitions/200.html[CWE-200]
 Since Flume transports the data it is given by design:
 +
 * It is up to the deployer to protect the configuration, the storage of the channels, the destinations of the sinks, and the network the agent runs in from unauthorized access.
-* The encryption of the `file` channel protects its data from an adversary who later reads the storage media.
+* The encryption of the `file` channel protects its data from an adversary who later reads the storage media (see <<threat-adversary-features>>).
 It does **not** protect the data from an adversary with access to the agent process or its configuration.
 * The monitoring endpoints expose operational metrics without authentication and must only be reachable from the secure network.
 * **Data masking** is out of scope for Flume.
