@@ -3,9 +3,6 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="updated">
-  <issue id="447" link="https://github.com/apache/logging-flume/pull/447"/>
-  <issue id="453" link="https://github.com/apache/logging-flume/pull/453"/>
-  <issue id="454" link="https://github.com/apache/logging-flume/pull/454"/>
   <issue id="455" link="https://github.com/apache/logging-flume/pull/455"/>
-  <description format="asciidoc">Update the third-party dependencies to their latest versions, including Jetty 12, Jackson and Apache Commons Lang 3</description>
+  <description format="asciidoc">Replace Apache Commons Lang 2 with Apache Commons Lang 3</description>
 </entry>

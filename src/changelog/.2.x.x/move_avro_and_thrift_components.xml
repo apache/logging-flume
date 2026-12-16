@@ -4,5 +4,5 @@
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="removed">
   <issue id="431" link="https://github.com/apache/logging-flume/pull/431"/>
-  <description format="asciidoc">Move the Avro and Thrift sources and sinks to their own repositories</description>
+  <description format="asciidoc">Move the Avro and Thrift sources and sinks to the `logging-flume-rpc` repository</description>
 </entry>

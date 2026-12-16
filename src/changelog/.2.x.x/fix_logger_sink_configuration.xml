@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="fixed">
-  <description format="asciidoc">Fix the configuration of the `logger` sink, which ignored its properties, such as `maxBytesToLog`.</description>
+  <description format="asciidoc">Fix the `logger` sink ignoring its configuration, such as `maxBytesToLog`</description>
 </entry>

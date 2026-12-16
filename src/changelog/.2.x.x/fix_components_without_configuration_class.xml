@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="fixed">
-  <description format="asciidoc">Fix the validation of components whose type has no configuration class: a `kafka` channel invalidated the whole agent configuration and a `routable_proxy` channel selector removed its source.</description>
+  <description format="asciidoc">Fix the validation of components without a configuration class, such as the `kafka` channel</description>
 </entry>

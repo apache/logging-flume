@@ -4,5 +4,5 @@
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="updated">
   <issue id="546" link="https://github.com/apache/logging-flume/pull/546"/>
-  <description format="asciidoc">Update `com.fasterxml.jackson.core:jackson-databind` to version `2.23.0`</description>
+  <description format="asciidoc">Update Jackson to version `2.23.0`</description>
 </entry>
