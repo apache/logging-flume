@@ -636,7 +636,7 @@ source for replacement values.</p>
 </dl>
 </div>
 <div class="paragraph">
-<p>Note the above is just an example, environment variables can be configured in other ways, including being set in <span class="title-ref">conf/flume-env.sh</span>.</p>
+<p>Note the above is just an example, environment variables can be configured in other ways.</p>
 </div>
 <div class="paragraph">
 <p>As noted, system properties are also supported, so the configuration:</p>
@@ -730,8 +730,8 @@ must be set in addition to log4j properties.</p>
 </div>
 <div class="paragraph">
 <p>To enable configuration-related logging, set the Java system property
-<code>-Dorg.apache.flume.log.printconfig=true</code>. This can either be passed on the command line or by
-setting this in the <code>JAVA_OPTS</code> variable in <em>flume-env.sh</em>.</p>
+<code>-Dorg.apache.flume.log.printconfig=true</code>. This can either be passed on the <code>java</code> command line or by
+setting it in the <code>JDK_JAVA_OPTIONS</code> environment variable.</p>
 </div>
 <div class="paragraph">
 <p>To enable data logging, set the Java system property <code>-Dorg.apache.flume.log.rawdata=true</code>
@@ -2160,14 +2160,14 @@ Excluded cipher suites will be excluded from this list if provided.</p></td>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The SSL system properties can either be passed on the command line or by setting the <code>JAVA_OPTS</code>
-environment variable in <em>conf/flume-env.sh</em>. (Although, using the command line is inadvisable because
+<p>The SSL system properties can either be passed on the <code>java</code> command line or by setting the
+<code>JDK_JAVA_OPTIONS</code> environment variable. (Although, using the command line is inadvisable because
 the commands including the passwords will be saved to the command history.)</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">export JAVA_OPTS="$JAVA_OPTS -Djavax.net.ssl.keyStore=/path/to/keystore.jks"
-export JAVA_OPTS="$JAVA_OPTS -Djavax.net.ssl.keyStorePassword=password"</code></pre>
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">export JDK_JAVA_OPTIONS="$JDK_JAVA_OPTIONS -Djavax.net.ssl.keyStore=/path/to/keystore.jks"
+export JDK_JAVA_OPTIONS="$JDK_JAVA_OPTIONS -Djavax.net.ssl.keyStorePassword=password"</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -2178,8 +2178,8 @@ it is also be possible to define the parameters in environment variables. Flume 
 the JSSE system properties from the corresponding environment variables internally in this case.</p>
 </div>
 <div class="paragraph">
-<p>The SSL environment variables can either be set in the shell environment before
-starting Flume or in <em>conf/flume-env.sh</em>. (Although, using the command line is inadvisable because
+<p>The SSL environment variables can be set in the shell environment before
+starting Flume. (Although, using the command line is inadvisable because
 the commands including the passwords will be saved to the command history.)</p>
 </div>
 <div class="listingblock">
@@ -7950,7 +7950,7 @@ a1.sources.r1.keystorePassword = ${f1['my_keystore_password']} #will get the val
 environment variable. One way to set the environment variable is to run flume agent like this:</p>
 </div>
 <div class="paragraph">
-<p><code>$ my_keystore_password=Secret123 bin/flume-ng agent --conf conf --conf-file example.conf &#8230;&#8203;</code></p>
+<p><code>$ my_keystore_password=Secret123 java -jar myflume-1.0.0.jar --conf conf --conf-file example.conf &#8230;&#8203;</code></p>
 </div>
 </div>
 </div>
@@ -8871,13 +8871,13 @@ not treated as failures either, so they do not cause the batch to be rolled back
 <div class="sect2">
 <h3 id="_jmx_reporting"><a class="anchor" href="#_jmx_reporting"></a>JMX Reporting</h3>
 <div class="paragraph">
-<p>JMX Reporting can be enabled by specifying JMX parameters in the JAVA_OPTS environment variable using
-flume-env.sh, like</p>
+<p>JMX Reporting can be enabled by specifying JMX parameters on the <code>java</code> command line or in the
+<code>JDK_JAVA_OPTIONS</code> environment variable, like</p>
 </div>
 <div class="quoteblock">
 <blockquote>
 <div class="paragraph">
-<p>export JAVA_OPTS="-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=5445 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"</p>
+<p>export JDK_JAVA_OPTIONS="-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=5445 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"</p>
 </div>
 </blockquote>
 </div>
@@ -8901,7 +8901,7 @@ The sample above disables the security. To enable Security, please refer <a href
 Ganglia 3 or Ganglia 3.1 metanodes. To report metrics to Ganglia, a flume agent
 must be started with this support. The Flume agent has to be started by passing
 in the following parameters as system properties prefixed by <code>flume.monitoring.</code>,
-and can be specified in the flume-env.sh:</p>
+on the <code>java</code> command line or in the <code>JDK_JAVA_OPTIONS</code> environment variable:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>

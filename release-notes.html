@@ -322,6 +322,9 @@
 <p>Remove the components depending on the Hadoop ecosystem: the HDFS, Hive, HBase and Kudu sinks</p>
 </li>
 <li>
+<p>Remove the <code>flume-ng</code>, <code>flume-ng.cmd</code> and <code>flume-ng.ps1</code> launcher scripts and the <code>flume-env.sh</code> and <code>flume-env.ps1</code> templates: Flume agents run with <code>java -jar</code>, and JVM options are set on the <code>java</code> command line or in the <code>JDK_JAVA_OPTIONS</code> environment variable (<a href="https://github.com/apache/logging-flume/pull/558">558</a>)</p>
+</li>
+<li>
 <p>Remove the Log4j 1.x appender (<a href="https://github.com/apache/logging-flume/pull/434">434</a>)</p>
 </li>
 <li>
