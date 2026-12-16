@@ -304,6 +304,9 @@
 <p>Move the Kafka source, channel and sink to the <code>logging-flume-kafka</code> repository (<a href="https://issues.apache.org/jira/browse/FLUME-3457">FLUME-3457</a>)</p>
 </li>
 <li>
+<p>Move the <code>org.apache.flume.instrumentation.kafka</code> package with the Kafka channel, sink and source counters from <code>flume-core</code> to <code>flume-shared-kafka</code>, in the Kafka repository, their only user. The class names do not change.</p>
+</li>
+<li>
 <p>Move the legacy Avro and Thrift sources to their own repository (<a href="https://issues.apache.org/jira/browse/FLUME-3465">FLUME-3465</a>)</p>
 </li>
 <li>
