@@ -89,7 +89,13 @@
     <a class="nav-link" href="download.html">Download</a>
   </li>
   <li class="nav-item is-current-page" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="security.html">Security</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="threat-model.html">Threat model</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="1">
     <button class="nav-item-toggle"></button>
@@ -177,7 +183,10 @@
 <p>If you need help on building or configuring Flume or other help on following the instructions to mitigate the known vulnerabilities listed here, please subscribe to, and send your questions to the public Flume Users mailing list.</p>
 </div>
 <div class="paragraph">
-<p>If you have encountered an unlisted security vulnerability or other unexpected behaviour that has security impact, or if the descriptions here are incomplete, please report them privately to the <a href="mailto:private@flume.apche.org">Flume SecurityTeam</a>. Thank you!</p>
+<p>Before reporting a vulnerability, please check that it is in scope of the <a href="threat-model.html" class="xref page">Flume threat model</a>.</p>
+</div>
+<div class="paragraph">
+<p>If you have encountered an unlisted security vulnerability or other unexpected behaviour that has security impact, or if the descriptions here are incomplete, please report them privately to the <a href="mailto:security@logging.apache.org">Apache Logging Services Security Team</a>. Thank you!</p>
 </div>
 <div class="paragraph">
 <p><strong>Fixed in Flume 1.11.0</strong></p>

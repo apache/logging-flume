@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Threat model :: Apache Flume</title>
+    <link rel="canonical" href="https://logging.apache.org/flume/2.x/threat-model.html">
+    <meta name="generator" content="Antora 3.2.3">
+<link rel="stylesheet" href="./_/css/site.css">
+<link rel="icon" href="./_images/favicon.ico">
+<!-- `@asciidoctor/tabs` extension styles -->
+<link rel="stylesheet" href="./_/css/vendor/tabs.css">
+<style>
+  /* Swap colors of `IMPORTANT` and `WARNING` blocks */
+  .doc .admonitionblock.important .icon { background-color: #f70; }
+  .doc .admonitionblock.warning .icon { background-color: #e40046; }
+  /* Default `h4`, `h5`, and `h6` are smaller than the normal text, fix header font sizing: */
+  .doc h1 { font-size: 1.9rem; }
+  .doc h2 { font-size: 1.7rem; }
+  .doc h3 { font-size: 1.5rem; font-weight: 400; }
+  .doc h4 { font-size: 1.3rem; font-weight: 500; }
+  .doc h5 { font-size: 1.1rem; font-weight: 500; text-decoration: underline; }
+  .doc h6 { font-size: 0.9rem; font-weight: 500; text-decoration: underline; }
+  /* Default `code`, `pre`, and `.colist` (source code annotations) fonts are too big, adjust them: */
+  .doc .colist>table code, .doc p code, .doc thead code { font-size: 0.8em; }
+  .doc pre { font-size: 0.7rem; }
+  .doc .colist { font-size: 0.75rem; }
+  /* Make links more visible: */
+  .doc a { text-decoration: underline; }
+  .doc a code { text-decoration: underline; color: #1565c0; }
+  /* Tab header fonts aren't rendered good, adjusting the font weight: */
+  .tablist > ul li { font-weight: 500; }
+  /* `page-toclevels` greater than 4 are not supported by Antora UI, patching it: */
+  .toc .toc-menu li[data-level="4"] a {
+    padding-left: 2.75rem;
+  }
+  /* Replace the default highlight.js color for strings from red (unnecessarily signaling something negative) to green: */
+  .hljs-string {
+    color: #0f8532;
+  }
+  /* Colors for maintenance policies */
+  .development { color: #8A4FFF; }
+  .active { color: #28A745; }
+  .eom { color: #FFC107; }
+  .eol { color: #DC3545; }
+  /* Top navigation bar colors */
+  @media screen {
+    .navbar { background: #0e2252; }
+    .navbar-end .navbar-item.has-dropdown:hover .navbar-link,
+    .navbar-end .navbar-link:hover,
+    .navbar-end > a.navbar-item:hover { background: #1b3a7a; }
+  }
+</style>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="navbar-item" style="display: flex; flex-wrap: nowrap; align-items: center;">
+        <span style="font-weight: 600; margin-right: 0.5rem;">Flume</span>
+        <img src="./_images/flume-logo.png" alt="Apache Flume" style="height: 3rem; width: auto;"/>
+      </div>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://logging.apache.org">a subproject of&nbsp;<strong>Apache Logging Services</strong></a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="ROOT" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="index.html">Apache Flume</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="getinvolved.html">Get Involved</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="download.html">Download</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="security.html">Security</a>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="threat-model.html">Threat model</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="FlumeUserGuide.html">Flume User Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="FlumeDeveloperGuide.html">Flume Developer Guide</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="release-notes.html">Release Notes</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="team.html">Team</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="source.html">Source Repository</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="subprojects.html">Subprojects</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/http/index.html">Flume HTTP</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/jms/index.html">Flume JMS</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/kafka/index.html">Flume Kafka</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/mongodb/index.html">Flume MongoDB</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/rpc/index.html">Flume RPC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="/flume/2.x/spring-boot/index.html">Flume Spring Boot</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="testing.html">Testing</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="license.html">License</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="index.html">Apache Flume</a></li>
+    <li><a href="security.html">Security</a></li>
+    <li><a href="threat-model.html">Threat model</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Threat model</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Apache Flume is maintained by <a href="https://logging.apache.org">Apache Logging Services</a>, and its threat model follows the same structure as the <a href="https://logging.apache.org/security.html">threat model of the Logging Services frameworks</a>.
+Flume, however, is not a library embedded in an application: a Flume <strong>agent</strong> is a long-running service that receives events from <strong>sources</strong>, buffers them in <strong>channels</strong>, and delivers them through <strong>sinks</strong>.
+The following sections clarify the assumptions regarding the deployment of an agent, the origin and trustworthiness of the data it processes, and the capabilities assumed of potential adversaries.
+Vulnerability reports that do not adhere to these assumptions will not be accepted.</p>
+</div>
+<div class="paragraph">
+<p>This threat model applies to the Flume agent and to the components released from the other Flume repositories (see <a href="subprojects.html" class="xref page">Subprojects</a>).
+A component <strong>may</strong> document additional assumptions specific to it, but it cannot relax the ones stated here.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-deployment"><a class="anchor" href="#threat-deployment"></a>Deployment</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Flume agents are deployed in a <strong>secure network</strong>: a network where only trusted infrastructure (applications, log shippers, other Flume agents and the destinations of the sinks) can reach the agent, and where traffic cannot be observed or modified by untrusted parties.</p>
+</div>
+<div class="paragraph">
+<p>It follows that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Transport security</strong> (encryption, peer authentication, and authorization of the clients connecting to a source) is the <strong>deployer&#8217;s responsibility</strong>.
+Flume does not depend on it, and the absence of such an option, or leaving it disabled, is <strong>not</strong> a vulnerability.</p>
+</li>
+<li>
+<p>When a security feature is <strong>enabled</strong>, Flume must provide the protection it documents: TLS must protect the confidentiality and integrity of the traffic and authenticate the peer as configured, authentication must reject unauthenticated clients, and the encryption of the <code>file</code> channel must protect the confidentiality of the stored events.
+An insecure default within an enabled feature is a vulnerability; an explicit opt-out chosen by the operator is not.
+These features do not extend the guarantees to availability: an agent remains deployed in a secure network.</p>
+</li>
+<li>
+<p>Agents <strong>must not</strong> be exposed to untrusted networks, such as the public internet.</p>
+</li>
+<li>
+<p>The monitoring endpoints (the HTTP, Prometheus and Ganglia monitoring services) are unauthenticated and are reachable only from the secure network.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-users"><a class="anchor" href="#threat-users"></a>User types</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Flume distinguishes two kinds of users:</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">Trusted Users</dt>
+<dd>
+<div class="paragraph">
+<p>Operators, who deploy and configure the agents, and developers, who write the applications that send events to Flume or extend Flume with custom components, are considered <strong>trusted</strong> users.
+They have unrestricted access to all the features of Flume and the environment it is deployed to.</p>
+</div>
+</dd>
+<dt class="hdlist1">Untrusted Users</dt>
+<dd>
+<div class="paragraph">
+<p>All the other users are considered untrusted.
+In particular, the users of the applications whose events are collected by Flume are untrusted.</p>
+</div>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-inputs"><a class="anchor" href="#threat-inputs"></a>Inputs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A Flume agent reads data from multiple inputs.
+Each input is classified by <strong>who controls it</strong>, since that determines whether Flume can trust the data and how it must handle it.</p>
+</div>
+<div class="sect2">
+<h3 id="threat-inputs-configuration"><a class="anchor" href="#threat-inputs-configuration"></a>Configuration (operator-controlled)</h3>
+<div class="paragraph">
+<p>Configuration is supplied by the <strong>operator</strong> and is <strong>trusted</strong>.
+It comprises:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The agent configuration, regardless of the configuration source it is read from (a file, the classpath, or an HTTP server).</p>
+</li>
+<li>
+<p>The values resolved by configuration filters, such as environment variables or the output of the command run by the external process configuration filter.</p>
+</li>
+<li>
+<p>The command line, the environment variables and the system properties of the agent process.</p>
+</li>
+<li>
+<p>The classpath of the agent, including all the plugins it contains.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>To maintain security, the following responsibilities fall on the deployer:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Ensure that untrusted parties do not have write access to these resources.</p>
+</li>
+<li>
+<p>Ensure that the configuration is only fetched over <strong>confidential</strong> channels.
+The HTTP configuration source is only as trustworthy as the server it reads from and the network between them.</p>
+</li>
+<li>
+<p>Treat the agent configuration as a file that may contain secrets.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Since the configuration is trusted, the following are <strong>features</strong> and not vulnerabilities:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>exec</code> source runs the command given in the configuration.</p>
+</li>
+<li>
+<p>The external process configuration filter runs the command given in the configuration.</p>
+</li>
+<li>
+<p>Any component on the classpath can be instantiated by the configuration.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="threat-inputs-topology"><a class="anchor" href="#threat-inputs-topology"></a>Topology and routing (operator-controlled)</h3>
+<div class="paragraph">
+<p>The <strong>topology</strong> of an agent is the part of the configuration that decides how events flow: the names of the components, the channel selectors, the sink processors, the interceptors, and the patterns used by them, such as the regular expressions of the regex interceptors or the header names used by a multiplexing channel selector.
+Topology is chosen by the operator and is <strong>trusted</strong>.</p>
+</div>
+<div class="paragraph">
+<p>An operator that applies a pattern to untrusted event content is responsible for choosing a pattern that is safe for that content.
+For example, a regular expression vulnerable to catastrophic backtracking (<a href="https://cwe.mitre.org/data/definitions/1333.html">CWE-1333</a>) is a configuration error, not a vulnerability in Flume.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="threat-inputs-structural"><a class="anchor" href="#threat-inputs-structural"></a>Header names (developer-controlled)</h3>
+<div class="paragraph">
+<p>The <strong>names</strong> of event headers are structural identifiers and are <strong>trusted</strong>.
+They are chosen by the developer of the application that produces the event, or by the operator when a source or an interceptor sets the header.
+They are expected to be constants, rather than values derived from untrusted data.</p>
+</div>
+<div class="paragraph">
+<p>Because these names are trusted, Flume <strong>may</strong> reject an event with a malformed header name instead of silently altering it: a malformed header name is a programming error.
+Routing untrusted data into a header name is application misuse and is <strong>out of scope</strong>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="threat-inputs-content"><a class="anchor" href="#threat-inputs-content"></a>Event content (user-controlled)</h3>
+<div class="paragraph">
+<p>Event content is the data Flume transports on behalf of the applications it collects from, and it is <strong>not trusted</strong>.
+It comprises:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The bytes received by a network source, such as the <code>syslog</code> or <code>netcat</code> sources.</p>
+</li>
+<li>
+<p>The contents of the files read by a file-based source, such as the <code>taildir</code> source, and the output of the command run by the <code>exec</code> source.</p>
+</li>
+<li>
+<p>The <strong>body</strong> of every event.</p>
+</li>
+<li>
+<p>The <strong>values</strong> of event headers, whether they are received from a client or extracted from the event content by a source or an interceptor (for example the host name parsed from a syslog message).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Flume accepts arbitrary content and <strong>must not</strong> lose events because of it; see <a href="#threat-reliability">[threat-reliability]</a>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The <strong>paths</strong>, <strong>names</strong> and <strong>permissions</strong> of the files and directories read by a file-based source are chosen by the operator and are <strong>trusted</strong>; only their <strong>contents</strong> are untrusted.
+An operator that lets untrusted parties create or rename files in a directory read by Flume extends to them the trust of the configuration.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-sinks"><a class="anchor" href="#threat-sinks"></a>Sinks and storage</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The destinations an agent writes to are defined by the <strong>operator</strong> as part of the configuration and are therefore <strong>trusted</strong>.
+This includes the destinations of the sinks (files, other Flume agents, databases, message brokers) and the storage of the channels (such as the data and checkpoint directories of the <code>file</code> channel).</p>
+</div>
+<div class="sect2">
+<h3 id="threat-sinks-destination"><a class="anchor" href="#threat-sinks-destination"></a>Destination integrity (operator-controlled)</h3>
+<div class="paragraph">
+<p>It follows that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Ensuring that untrusted parties do not have write access to a destination or to the storage of a channel is a <strong>deployer responsibility</strong>, exactly as it is for the configuration.</p>
+</li>
+<li>
+<p>An adversary who can write to a destination or to the storage of a channel can already tamper with the events directly.
+Flume does <strong>not</strong> defend storage it has been configured to trust, and a report that assumes such write access is <strong>out of scope</strong>.</p>
+</li>
+<li>
+<p>A sink that builds its destination from event headers, such as a file path containing a <code>%{header}</code> escape sequence, uses data that may be untrusted.
+Selecting which headers to use is the operator&#8217;s decision, and the trustworthiness of their values is the operator&#8217;s responsibility.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="threat-sinks-passive-active"><a class="anchor" href="#threat-sinks-passive-active"></a>Passive and active sinks</h3>
+<div class="paragraph">
+<p>Flume is responsible for delivering events <strong>in the format the configured serializer emits</strong>.
+The text serializers, such as <code>text</code> and <code>header_and_text</code>, emit plain text meant for human consumption and give <strong>no</strong> guarantee that the content of one event cannot be mistaken for another event.</p>
+</div>
+<div class="paragraph">
+<p>The distinction between <strong>passive</strong> and <strong>active</strong> sinks described in the <a href="https://logging.apache.org/security.html">Logging Services threat model</a> applies to Flume as well: defending against a downstream consumer that re-interprets well-formed output in another language, such as a terminal that executes ANSI escape sequences, is <strong>out of scope</strong>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-adversary"><a class="anchor" href="#threat-adversary"></a>Adversary capabilities</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The threats listed below are evaluated against an adversary with a well-defined and limited set of capabilities.
+A report that requires a capability not listed here is <strong>not</strong> considered a vulnerability.</p>
+</div>
+<div class="dlist">
+<dl>
+<dt class="hdlist1">In-scope adversary</dt>
+<dd>
+<div class="paragraph">
+<p>An in-scope adversary is any party whose data reaches Flume <strong>exclusively</strong> as event content, as described in <a href="#threat-inputs-content">Event content (user-controlled)</a>.
+Such an adversary is assumed to be able to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Submit arbitrary byte sequences as event content, including malformed text encodings, malformed records for the protocol of the source, and control characters (such as <code>CR</code>, <code>LF</code> and <code>NUL</code>).</p>
+</li>
+<li>
+<p>Submit content that exceeds the size limits configured for a source, such as an overlong line or an overlong syslog message.</p>
+</li>
+<li>
+<p>Submit content that resembles the syntax interpreted by Flume, such as the <code>%{header}</code> escape sequences of the sinks.</p>
+<div id="threat-adversary-features" class="paragraph">
+<p>In addition, when a security feature is <strong>enabled</strong> (see <a href="#threat-deployment">Deployment</a>), the following adversaries are in scope, each only against the guarantee of the feature it targets:</p>
+</div>
+</li>
+<li>
+<p>A network adversary able to observe, modify or impersonate the traffic of a connection for which TLS is enabled, against the confidentiality, integrity and peer authentication that TLS provides.</p>
+</li>
+<li>
+<p>A client that is not authenticated, against a source or endpoint on which authentication is enabled.</p>
+</li>
+<li>
+<p>An adversary with read-only access to the storage of a <code>file</code> channel that has encryption enabled, but not to the agent process, its configuration or its key store, against the confidentiality of the stored events.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Out-of-scope adversary</dt>
+<dd>
+<div class="paragraph">
+<p>The following adversaries are explicitly <strong>out of scope</strong>; a report relying on any of these capabilities will not be accepted:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A network adversary, able to connect to the ports of an agent, to observe or modify its traffic, or to impersonate another host, except against an enabled security feature (see <a href="#threat-adversary-features">[threat-adversary-features]</a>): agents are deployed in a secure network (see <a href="#threat-deployment">Deployment</a>).</p>
+</li>
+<li>
+<p>An adversary targeting the availability of an agent, even through an enabled security feature: exhausting connections, threads or memory, including before a TLS or authentication handshake completes, remains a deployment and sizing concern.</p>
+</li>
+<li>
+<p>An adversary able to modify the configuration, the environment, or the classpath of an agent: these are trusted inputs (see <a href="#threat-inputs-configuration">Configuration (operator-controlled)</a>).</p>
+</li>
+<li>
+<p>An adversary able to influence the topology of an agent, such as the patterns used by its interceptors (see <a href="#threat-inputs-topology">Topology and routing (operator-controlled)</a>).</p>
+</li>
+<li>
+<p>An adversary able to control the names of event headers: these are developer-controlled, trusted identifiers (see <a href="#threat-inputs-structural">Header names (developer-controlled)</a>). Populating them from untrusted data is application misuse.</p>
+</li>
+<li>
+<p>An adversary able to execute arbitrary code in the agent process. This includes code introduced through plugins and custom components.</p>
+</li>
+<li>
+<p>An adversary with write access to the files and directories read by a file-based source, other than to their contents, or to the storage of a channel, or to the destination of a sink (see <a href="#threat-sinks-destination">Destination integrity (operator-controlled)</a>).</p>
+</li>
+<li>
+<p>A malicious destination of a sink, such as a hostile database or message broker: sink destinations are configured by trusted users.</p>
+</li>
+<li>
+<p>An adversary observing side channels, such as the timing or memory behavior of the agent.</p>
+</li>
+<li>
+<p>An adversary who relies on an <strong>active sink</strong> re-interpreting well-formed output (see <a href="#threat-sinks-passive-active">Passive and active sinks</a>).</p>
+</li>
+<li>
+<p>An adversary able to send a volume of events, or events of a size, that exceeds the capacity the deployment was sized for: provisioning an agent for its expected load is the deployer&#8217;s responsibility.</p>
+</li>
+</ul>
+</div>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-threats"><a class="anchor" href="#threat-threats"></a>Threats</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>These are the most commonly encountered threats for users of Flume:</p>
+</div>
+<div id="threat-reliability" class="dlist">
+<dl>
+<dt class="hdlist1">Event loss (<a href="https://cwe.mitre.org/data/definitions/778.html">CWE-778</a>)</dt>
+<dd>
+<div class="paragraph">
+<p>Flume is designed to <strong>reliably</strong> move events from sources to sinks, and its central security guarantee is that <strong>event content cannot cause the loss of events</strong>.
+Regarding this threat:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Flume <strong>must not</strong> silently discard an event because of its content.
+Content that exceeds a configured size limit is handled according to the documented policy of the source and never silently dropped.
+For example, the <code>syslog</code> sources truncate the message and mark the event as incomplete, while the <code>netcat</code> source reports the failure to the client.</p>
+</li>
+<li>
+<p>Flume <strong>must not</strong> acknowledge an event to its producer, or mark its input as consumed, before the event is committed to a channel.</p>
+</li>
+<li>
+<p>Event content <strong>must not</strong> cause a source, a channel, or a sink to stop processing other events, for example by crashing the agent or one of its threads.</p>
+</li>
+<li>
+<p>The <code>memory</code> channel loses the events it contains if the agent stops, and is not suitable when reliability is required.
+Use a durable channel, such as the <code>file</code> channel, instead.</p>
+</li>
+<li>
+<p>Reliability along the entire pipeline also depends on the producers and the destinations.
+It is up to the deployer to use components that provide the acknowledgements required by the deployment.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Denial of service (<a href="https://cwe.mitre.org/data/definitions/400.html">CWE-400</a>)</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>A single event that causes Flume to allocate memory, or to spend CPU time, out of proportion to its size is a vulnerability: for example, an allocation sized from a length the event declares, decompression without a limit, or processing that grows super-linearly with the event&#8217;s size.</p>
+</li>
+<li>
+<p>Buffering the bytes an event actually contains, even when no size limit is configured, costs the sender as much as the agent and is a sizing concern (see <a href="#threat-adversary">Adversary capabilities</a>).</p>
+</li>
+<li>
+<p>It is up to the deployer to size the channels, the batches and the agent itself for the expected load, and to configure the size limits of each source.</p>
+</li>
+<li>
+<p>Flooding an agent with a volume of events it was not sized for is out of scope (see <a href="#threat-adversary">Adversary capabilities</a>).</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Log injection (<a href="https://cwe.mitre.org/data/definitions/117.html">CWE-117</a>)</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>Line-oriented sources, such as the <code>netcat</code> source, the <code>syslog</code> sources and the <code>taildir</code> source, split their input on line terminators <strong>by design</strong>: content that contains a line terminator becomes multiple events.
+Producers that need to transport multi-line content must use a source with explicit framing.</p>
+</li>
+<li>
+<p>The text serializers do <strong>not</strong> protect against log injection; see <a href="#threat-sinks-passive-active">Passive and active sinks</a>.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Code injection (<a href="https://cwe.mitre.org/data/definitions/94.html">CWE-94</a>)</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>Flume does <strong>not</strong> interpret event content as code, as configuration, or as a lookup expression.
+The escape sequences of the sinks are only expanded in the configuration, never in the values they are replaced with.</p>
+</li>
+<li>
+<p>The commands run by the <code>exec</code> source and by the external process configuration filter are part of the trusted configuration (see <a href="#threat-inputs-configuration">Configuration (operator-controlled)</a>).</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Deserialization of untrusted data (<a href="https://cwe.mitre.org/data/definitions/502.html">CWE-502</a>)</dt>
+<dd>
+<div class="paragraph">
+<p>Flume <strong>does not</strong> use Java serialization, JNDI lookups, or any other mechanism that instantiates arbitrary classes from event content.
+Event bodies are transported as opaque byte arrays.
+The JNDI-related vulnerabilities listed on the <a href="security.html" class="xref page">Security page</a> were fixed by restricting the JNDI names allowed in the configuration of the JMS source.</p>
+</div>
+</dd>
+<dt class="hdlist1">Information disclosure (<a href="https://cwe.mitre.org/data/definitions/200.html">CWE-200</a>)</dt>
+<dd>
+<div class="paragraph">
+<p>Since Flume transports the data it is given by design:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It is up to the deployer to protect the configuration, the storage of the channels, the destinations of the sinks, and the network the agent runs in from unauthorized access.</p>
+</li>
+<li>
+<p>The encryption of the <code>file</code> channel protects its data from an adversary who later reads the storage media (see <a href="#threat-adversary-features">[threat-adversary-features]</a>).
+It does <strong>not</strong> protect the data from an adversary with access to the agent process or its configuration.</p>
+</li>
+<li>
+<p>The monitoring endpoints expose operational metrics without authentication and must only be reachable from the secure network.</p>
+</li>
+<li>
+<p><strong>Data masking</strong> is out of scope for Flume.
+It is up to the producers to ensure that sensitive data is removed <strong>before</strong> it is sent to Flume.</p>
+</li>
+</ul>
+</div>
+</dd>
+<dt class="hdlist1">Supply chain attacks (<a href="https://cwe.mitre.org/data/definitions/1357.html">CWE-1357</a>)</dt>
+<dd>
+<div class="ulist">
+<ul>
+<li>
+<p>Apache Flume <strong>does</strong> check the quality of its dependencies.</p>
+</li>
+<li>
+<p>A vulnerability in a dependency is a vulnerability in Flume only if it can be reached through the inputs described in <a href="#threat-inputs-content">Event content (user-controlled)</a>.</p>
+</li>
+<li>
+<p>All Apache Flume releases are signed with one of the keys in the Logging Services PMC
+<a href="https://downloads.apache.org/logging/KEYS">KEYS file</a>.
+We do <strong>not</strong> support artifacts that do not have a valid signature, and we encourage users to always check the integrity of the downloaded components.
+Additional information on how to verify release signatures is available on the <a href="download.html" class="xref page">Download page</a>.</p>
+</li>
+</ul>
+</div>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="threat-revision"><a class="anchor" href="#threat-revision"></a>Revising this threat model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This threat model reflects the current design of Flume.
+It is <strong>not</strong> immutable: a revision is required whenever a change to Flume invalidates an assumption stated above.
+In particular, this document must be revisited when any of the following becomes true:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A new component is added that reads a kind of input not yet covered by <a href="#threat-inputs">Inputs</a>.</p>
+</li>
+<li>
+<p>An existing component begins to accept input from a new origin, changing whether that input is trusted or untrusted.</p>
+</li>
+<li>
+<p>A component starts to interpret event content, for example as an expression or as a destination.</p>
+</li>
+<li>
+<p>A security-relevant default changes, or a configuration option that affects the security posture is added or removed.</p>
+</li>
+<li>
+<p>A vulnerability report cannot be cleanly classified as either in scope or out of scope using the assumptions above.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Internal refactors that do not change any of the above do <strong>not</strong> require a revision.
+Proposed changes to this document are reviewed by the Apache Logging Services PMC.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>
+    Copyright © 1999-2026 <a href="https://www.apache.org/">The Apache Software Foundation</a>.
+    Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
+    Please read our <a href="https://privacy.apache.org/policies/privacy-policy-public.html">privacy policy</a>.
+  </p>
+  <p>
+    Apache, Flume, and the Apache logo are trademarks or registered trademarks of The Apache Software Foundation.
+    Oracle and Java are registered trademarks of Oracle and/or its affiliates.
+    Other names may be trademarks of their respective owners.
+  </p>
+</footer>
+<!-- Matomo -->
+<script>
+  var _paq = window._paq = window._paq || [];
+  _paq.push(["disableCookies"]);
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="https://analytics.apache.org/";
+    _paq.push(['setTrackerUrl', u+'matomo.php']);
+    _paq.push(['setSiteId', '42']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+  })();
+</script>
+<noscript><p><img src="https://analytics.apache.org/matomo.php?idsite=42&amp;rec=1" style="border:0;" alt="" /></p></noscript>
+<!-- End Matomo Code -->
+<script id="site-script" src="./_/js/site.js" data-ui-root-path="./_"></script>
+<script async src="./_/js/vendor/highlight.js"></script>
+<!-- `@asciidoctor/tabs` extension scripts -->
+<script async src="./_/js/vendor/tabs.js"></script>
+  </body>
+</html>
