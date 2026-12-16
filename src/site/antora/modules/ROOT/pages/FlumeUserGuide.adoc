@@ -3746,7 +3746,9 @@ Required properties are in *bold*.
 |use-fast-replay |false |Expert: Replay without using queue
 |checkpointOnClose |true |Controls if a checkpoint is created when the channel is closed. Creating a checkpoint on close speeds up subsequent startup of the file channel by avoiding replay.
 |encryption.activeKey |-- |Key name used to encrypt new data
-|encryption.cipherProvider |-- |Cipher provider type, supported types: AESCTRNOPADDING
+|encryption.cipherProvider |-- |Cipher provider type, supported types: AESGCMNOPADDING.
+Data files written with AESCTRNOPADDING by earlier versions remain readable,
+but new data files can no longer be written with it.
 |encryption.keyProvider |-- |Key provider type, supported types: JCEKSFILE
 |encryption.keyProvider.keyStoreFile |-- |Path to the keystore file
 |encrpytion.keyProvider.keyStorePasswordFile |-- |Path to the keystore password file
@@ -3840,7 +3842,7 @@ Properties::
 [source,properties]
 ----
 a1.channels.c1.encryption.activeKey = key-0
-a1.channels.c1.encryption.cipherProvider = AESCTRNOPADDING
+a1.channels.c1.encryption.cipherProvider = AESGCMNOPADDING
 a1.channels.c1.encryption.keyProvider = JCEKSFILE
 a1.channels.c1.encryption.keyProvider.keyStoreFile = /path/to/my.keystore
 a1.channels.c1.encryption.keyProvider.keyStorePasswordFile = /path/to/my.keystore.password
@@ -3856,7 +3858,7 @@ a1:
     c1:
       encryption:
         activeKey: key-0
-        cipherProvider: AESCTRNOPADDING
+        cipherProvider: AESGCMNOPADDING
         keyProvider: JCEKSFILE
         keyProvider.keyStoreFile: /path/to/my.keystore
         keyProvider.keyStorePasswordFile: /path/to/my.keystore.password
@@ -3872,7 +3874,7 @@ JSON::
     "c1": {
       "encryption": {
         "activeKey": "key-0",
-        "cipherProvider": "AESCTRNOPADDING",
+        "cipherProvider": "AESGCMNOPADDING",
         "keyProvider": "JCEKSFILE",
         "keyProvider.keyStoreFile": "/path/to/my.keystore",
         "keyProvider.keyStorePasswordFile": "/path/to/my.keystore.password",
@@ -3893,7 +3895,7 @@ Properties::
 [source,properties]
 ----
 a1.channels.c1.encryption.activeKey = key-1
-a1.channels.c1.encryption.cipherProvider = AESCTRNOPADDING
+a1.channels.c1.encryption.cipherProvider = AESGCMNOPADDING
 a1.channels.c1.encryption.keyProvider = JCEKSFILE
 a1.channels.c1.encryption.keyProvider.keyStoreFile = /path/to/my.keystore
 a1.channels.c1.encryption.keyProvider.keyStorePasswordFile = /path/to/my.keystore.password
@@ -3909,7 +3911,7 @@ a1:
     c1:
       encryption:
         activeKey: key-1
-        cipherProvider: AESCTRNOPADDING
+        cipherProvider: AESGCMNOPADDING
         keyProvider: JCEKSFILE
         keyProvider.keyStoreFile: /path/to/my.keystore
         keyProvider.keyStorePasswordFile: /path/to/my.keystore.password
@@ -3925,7 +3927,7 @@ JSON::
     "c1": {
       "encryption": {
         "activeKey": "key-1",
-        "cipherProvider": "AESCTRNOPADDING",
+        "cipherProvider": "AESGCMNOPADDING",
         "keyProvider": "JCEKSFILE",
         "keyProvider.keyStoreFile": "/path/to/my.keystore",
         "keyProvider.keyStorePasswordFile": "/path/to/my.keystore.password",
@@ -3946,7 +3948,7 @@ Properties::
 [source,properties]
 ----
 a1.channels.c1.encryption.activeKey = key-1
-a1.channels.c1.encryption.cipherProvider = AESCTRNOPADDING
+a1.channels.c1.encryption.cipherProvider = AESGCMNOPADDING
 a1.channels.c1.encryption.keyProvider = JCEKSFILE
 a1.channels.c1.encryption.keyProvider.keyStoreFile = /path/to/my.keystore
 a1.channels.c1.encryption.keyProvider.keyStorePasswordFile = /path/to/my.keystore.password
@@ -3963,7 +3965,7 @@ a1:
     c1:
       encryption:
         activeKey: key-1
-        cipherProvider: AESCTRNOPADDING
+        cipherProvider: AESGCMNOPADDING
         keyProvider: JCEKSFILE
         keyProvider.keyStoreFile: /path/to/my.keystore
         keyProvider.keyStorePasswordFile: /path/to/my.keystore.password
@@ -3981,7 +3983,7 @@ JSON::
     "c1": {
       "encryption": {
         "activeKey": "key-1",
-        "cipherProvider": "AESCTRNOPADDING",
+        "cipherProvider": "AESGCMNOPADDING",
         "keyProvider": "JCEKSFILE",
         "keyProvider.keyStoreFile": "/path/to/my.keystore",
         "keyProvider.keyStorePasswordFile": "/path/to/my.keystore.password",
@@ -6770,6 +6772,7 @@ Implementation classes are listed relative to the `org.apache.flume` package. Fo
 |===
 |Type Alias |Repository |Implementation Class
 |aesctrnopadding |https://github.com/apache/logging-flume[logging-flume] |channel.file.encryption.AESCTRNoPaddingProvider
+|aesgcmnopadding |https://github.com/apache/logging-flume[logging-flume] |channel.file.encryption.AESGCMNoPaddingProvider
 |===
 
 .`org.apache.flume.serialization.EventSerializer$Builder`

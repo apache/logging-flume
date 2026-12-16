@@ -19,11 +19,9 @@ package org.apache.flume.channel.file.encryption;
 import aQute.bnd.annotation.Resolution;
 import aQute.bnd.annotation.spi.ServiceProvider;
 import com.google.common.base.Throwables;
-import java.nio.ByteBuffer;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import org.apache.flume.channel.file.encryption.spi.CipherProviderService;
@@ -31,29 +29,37 @@ import org.apache.flume.spi.AbstractComponentProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Decrypts the data files written with AES in Counter Mode by earlier versions of the file channel.
+ *
+ * <p>This provider cannot encrypt: new data files are written with {@link AESGCMNoPaddingProvider}.</p>
+ */
 public class AESCTRNoPaddingProvider extends CipherProvider {
     private static final Logger logger = LogManager.getLogger();
     static final String TYPE = "AES/CTR/NoPadding";
 
-    public Encryptor.Builder<AESCTRNoPaddingEncryptor> newEncryptorBuilder() {
-        return new EncryptorBuilder();
+    static final String ENCRYPTION_UNSUPPORTED =
+            "AESCTRNOPADDING can only read existing data files: use AESGCMNOPADDING to write new ones";
+
+    /**
+     * Returns {@code false}: this provider can only decrypt existing data files.
+     */
+    @Override
+    public boolean canEncrypt() {
+        return false;
     }
 
-    public Decryptor.Builder<AESCTRNoPaddingDecryptor> newDecryptorBuilder() {
+    /**
+     * @throws UnsupportedOperationException always, since this provider cannot encrypt
+     */
+    @Override
+    public Encryptor.Builder<? extends Encryptor> newEncryptorBuilder() {
+        throw new UnsupportedOperationException(ENCRYPTION_UNSUPPORTED);
+    }
+
+    @Override
+    public Decryptor.Builder<? extends Decryptor> newDecryptorBuilder() {
         return new DecryptorBuilder();
-    }
-
-    public static class EncryptorBuilder extends CipherProvider.Encryptor.Builder<AESCTRNoPaddingEncryptor> {
-
-        @Override
-        public AESCTRNoPaddingEncryptor build() {
-            ByteBuffer buffer = ByteBuffer.allocate(16);
-            byte[] seed = new byte[12];
-            SecureRandom random = new SecureRandom();
-            random.nextBytes(seed);
-            buffer.put(seed).putInt(1);
-            return new AESCTRNoPaddingEncryptor(key, buffer.array());
-        }
     }
 
     /**
@@ -72,31 +78,6 @@ public class AESCTRNoPaddingProvider extends CipherProvider {
         @Override
         public AESCTRNoPaddingDecryptor build() {
             return new AESCTRNoPaddingDecryptor(key, parameters);
-        }
-    }
-
-    private static class AESCTRNoPaddingEncryptor extends Encryptor {
-        private byte[] parameters;
-        private Cipher cipher;
-
-        private AESCTRNoPaddingEncryptor(Key key, byte[] parameters) {
-            this.parameters = parameters;
-            cipher = getCipher(key, Cipher.ENCRYPT_MODE, parameters);
-        }
-
-        @Override
-        public byte[] getParameters() {
-            return parameters;
-        }
-
-        @Override
-        public String getCodec() {
-            return TYPE;
-        }
-
-        @Override
-        public byte[] encrypt(byte[] clearText) {
-            return doFinal(cipher, clearText);
         }
     }
 

@@ -16,28 +16,70 @@
  */
 package org.apache.flume.channel.file.encryption;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.security.SecureRandom;
+import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
+import javax.crypto.spec.IvParameterSpec;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 public class TestAESCTRNoPaddingProvider {
     private Key key;
-    private CipherProvider.Encryptor encryptor;
-    private CipherProvider.Decryptor decryptor;
-    private CipherProviderTestSuite cipherProviderTestSuite;
+    private byte[] parameters;
+    private Cipher legacyCipher;
 
     @Before
     public void setup() throws Exception {
         KeyGenerator keyGen = KeyGenerator.getInstance("AES");
         key = keyGen.generateKey();
-        encryptor = CipherProviderFactory.getEncrypter("AESCTRNOPADDING", key);
-        decryptor = CipherProviderFactory.getDecrypter("AESCTRNOPADDING", key, encryptor.getParameters());
-        cipherProviderTestSuite = new CipherProviderTestSuite(encryptor, decryptor);
+        // Parameters and records as written by earlier versions of the file channel
+        byte[] seed = new byte[12];
+        new SecureRandom().nextBytes(seed);
+        parameters = ByteBuffer.allocate(16).put(seed).putInt(1).array();
+        legacyCipher = Cipher.getInstance(AESCTRNoPaddingProvider.TYPE);
+        legacyCipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(parameters));
+    }
+
+    private byte[] legacyEncrypt(String clearText) throws Exception {
+        return legacyCipher.doFinal(clearText.getBytes(StandardCharsets.UTF_8));
     }
 
     @Test
-    public void test() throws Exception {
-        cipherProviderTestSuite.test();
+    public void testDecryptsExistingRecords() throws Exception {
+        String[] records = {"mn state fair is the place to be", "", "another record"};
+        byte[][] cipherTexts = new byte[records.length][];
+        for (int i = 0; i < records.length; i++) {
+            cipherTexts[i] = legacyEncrypt(records[i]);
+        }
+        CipherProvider.Decryptor decryptor = CipherProviderFactory.getDecrypter("AESCTRNOPADDING", key, parameters);
+        // Records are read in any order
+        for (int i = records.length - 1; i >= 0; i--) {
+            Assert.assertEquals(records[i], new String(decryptor.decrypt(cipherTexts[i]), StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test(expected = NullPointerException.class)
+    public void testNullCipherText() {
+        CipherProviderFactory.getDecrypter("AESCTRNOPADDING", key, parameters).decrypt(null);
+    }
+
+    @Test
+    public void testCannotEncrypt() {
+        try {
+            CipherProviderFactory.getEncrypter("AESCTRNOPADDING", key);
+            Assert.fail("Expected UnsupportedOperationException");
+        } catch (UnsupportedOperationException e) {
+            Assert.assertEquals(AESCTRNoPaddingProvider.ENCRYPTION_UNSUPPORTED, e.getMessage());
+        }
+    }
+
+    @Test
+    public void testCanEncrypt() {
+        Assert.assertFalse(CipherProviderFactory.getProvider("AESCTRNOPADDING").canEncrypt());
+        Assert.assertTrue(CipherProviderFactory.getProvider("AESGCMNOPADDING").canEncrypt());
     }
 }

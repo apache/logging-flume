@@ -21,9 +21,19 @@ import java.security.Key;
 
 public abstract class CipherProvider {
 
-    public abstract Encryptor.Builder<?> newEncryptorBuilder();
+    public abstract Encryptor.Builder<? extends Encryptor> newEncryptorBuilder();
 
-    public abstract Decryptor.Builder<?> newDecryptorBuilder();
+    public abstract Decryptor.Builder<? extends Decryptor> newDecryptorBuilder();
+
+    /**
+     * Tells whether this provider can encrypt new data files.
+     *
+     * <p>A provider that returns {@code false} can only decrypt existing data files,
+     * and cannot be configured as the cipher provider of a file channel.</p>
+     */
+    public boolean canEncrypt() {
+        return true;
+    }
 
     public abstract static class Encryptor {
 

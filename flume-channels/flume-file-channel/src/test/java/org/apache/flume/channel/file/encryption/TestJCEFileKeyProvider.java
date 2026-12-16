@@ -54,11 +54,8 @@ public class TestJCEFileKeyProvider {
     }
 
     private void initializeForKey(Key key) {
-        encryptor = new AESCTRNoPaddingProvider.EncryptorBuilder().setKey(key).build();
-        decryptor = new AESCTRNoPaddingProvider.DecryptorBuilder()
-                .setKey(key)
-                .setParameters(encryptor.getParameters())
-                .build();
+        encryptor = CipherProviderFactory.getEncrypter("AESGCMNOPADDING", key);
+        decryptor = CipherProviderFactory.getDecrypter("AESGCMNOPADDING", key, encryptor.getParameters());
     }
 
     @Test
