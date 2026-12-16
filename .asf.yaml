@@ -1,0 +1,14 @@
+staging:
+  profile: ~
+  whoami: release/2.0.0-site-stg-out
+  subdir: content/flume/2.0.0
+
+
+# INFRA cannot handle change sets bigger than a certain size: https://the-asf.slack.com/archives/CBX4TSBQ8/p1709724983391709
+# This file will be used to push a small commit to help the INFRA to recover.
+#
+# Random values to cause a change:
+#
+# - Seed: 17408
+# - Commit ID: c58ef2a3f931ff3a02171189583172844ff166bc
+# - Timestamp: 2026-12-16T22:13:31Z
