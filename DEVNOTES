@@ -15,7 +15,6 @@ Flume uses the Maven build system and has a Maven project object model
 we describe the contents of different directories.
 
 ----
-./bin/                  Flume startup scripts
 ./conf/                 Flume configuration file samples
 ./flume-core            Flume core module
 ./flume-ng-dist         Flume distribution package module
