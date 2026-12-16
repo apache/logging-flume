@@ -5,8 +5,5 @@
        type="changed">
   <issue id="446" link="https://github.com/apache/logging-flume/pull/446"/>
   <issue id="448" link="https://github.com/apache/logging-flume/pull/448"/>
-  <description format="asciidoc">
-    Remove Jetty, Mina and Netty from the dependencies of `flume-ng-core`.
-    The syslog and Netcat UDP sources now live in the dedicated `flume-syslog-source` and `flume-netcat-source` modules.
-  </description>
+  <description format="asciidoc">Move the syslog and Netcat UDP sources to their own modules, removing Jetty, MINA and Netty from `flume-core`</description>
 </entry>

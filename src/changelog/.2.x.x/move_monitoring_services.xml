@@ -4,5 +4,5 @@
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="changed">
   <issue id="445" link="https://github.com/apache/logging-flume/pull/445"/>
-  <description format="asciidoc">Move the monitoring services from `flume-ng-core` to dedicated modules under `flume-ng-instrumentation`</description>
+  <description format="asciidoc">Move the HTTP, Ganglia and Prometheus monitoring services to their own modules</description>
 </entry>

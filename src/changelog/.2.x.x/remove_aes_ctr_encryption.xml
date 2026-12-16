@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="removed">
-  <description format="asciidoc">Remove the encryption of new data files with the `AESCTRNOPADDING` cipher provider of the file channel: existing data files remain readable.</description>
+  <description format="asciidoc">Stop encrypting new file channel data with `AESCTRNOPADDING`: existing data files remain readable</description>
 </entry>

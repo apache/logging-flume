@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="removed">
-  <description format="asciidoc">Remove the `CipherProviderType` and `KeyProviderType` enums of the file channel. The `encryption.cipherProvider` and `encryption.keyProvider` aliases are provided by the new `org.apache.flume.channel.file.encryption.spi` service providers, and are resolved like the `type` of other components.</description>
+  <description format="asciidoc">Remove the `CipherProviderType` and `KeyProviderType` enums of the file channel</description>
 </entry>

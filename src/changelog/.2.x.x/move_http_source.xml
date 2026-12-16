@@ -2,7 +2,8 @@
 <entry xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
-       type="changed">
+       type="removed">
   <issue id="444" link="https://github.com/apache/logging-flume/pull/444"/>
-  <description format="asciidoc">Move `HTTPSource` from `flume-ng-core` to the new `flume-http-source` module, so core consumers no longer depend on the Jetty HTTP stack</description>
+  <issue id="503" link="https://github.com/apache/logging-flume/pull/503"/>
+  <description format="asciidoc">Move the HTTP source to the `logging-flume-http` repository</description>
 </entry>

@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="removed">
-  <description format="asciidoc">Remove the components depending on the Hadoop ecosystem: the HDFS, Hive, HBase and Kudu sinks</description>
+  <description format="asciidoc">Remove the HDFS, Hive, HBase and Kudu sinks</description>
 </entry>

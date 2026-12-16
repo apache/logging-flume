@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="removed">
-  <description format="asciidoc">Remove the `ChannelConfigurationType`, `SourceConfigurationType`, `SinkConfigurationType`, `SinkProcessorConfigurationType` and `ConfigFilterConfigurationType` enums and `ComponentConfiguration.isNotFoundConfigClass()`: none of the configuration classes they referenced existed. Components are validated by the generic configuration of their kind, unless their `config` property names a custom configuration class.</description>
+  <description format="asciidoc">Remove the `*ConfigurationType` enums, which referenced nonexistent configuration classes</description>
 </entry>

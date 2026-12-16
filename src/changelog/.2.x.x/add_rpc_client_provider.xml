@@ -3,5 +3,5 @@
        xmlns="https://logging.apache.org/xml/ns"
        xsi:schemaLocation="https://logging.apache.org/xml/ns https://logging.apache.org/xml/ns/log4j-changelog-0.xsd"
        type="changed">
-  <description format="asciidoc">Discover RPC client implementations through the new `RpcClientProvider` service provider interface instead of hard-coded class names.</description>
+  <description format="asciidoc">Discover RPC client implementations with `ServiceLoader`, through the `RpcClientProvider` interface</description>
 </entry>
