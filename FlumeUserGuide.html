@@ -9913,54 +9913,6 @@ See <a href="/flume/2.x/rpc/user-guide.html#avro-compatibility">Avro compatibili
 is no longer included in Flume releases however the supporting code can still be found in the
 flume-zookeeper module in the logging-flume-legacy repository.</em></p>
 </div>
-<div class="paragraph">
-<p>The configuration file needs to be uploaded
-in the Zookeeper, under a configurable prefix. The configuration file is stored in Zookeeper Node data.
-Following is how the Zookeeper Node tree would look like for agents a1 and a2</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">- /flume
- |- /a1 [Agent config file]
- |- /a2 [Agent config file]</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Once the configuration file is uploaded, start the agent with following options</p>
-</div>
-<div class="quoteblock">
-<blockquote>
-<div class="paragraph">
-<p>$ java --conf conf -z zkhost:2181,zkhost1:2181 -p /flume --name a1 -jar MyFlume.jar</p>
-</div>
-</blockquote>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Argument Name</th>
-<th class="tableblock halign-left valign-top">Default</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>z</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Zookeeper connection string. Comma separated list of hostname:port</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>p</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">/flume</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Base Path in Zookeeper to store Agent configurations</p></td>
-</tr>
-</tbody>
-</table>
 </div>
 <div class="sect2">
 <h3 id="_installing_third_party_plugins"><a class="anchor" href="#_installing_third_party_plugins"></a>Installing third-party plugins</h3>
