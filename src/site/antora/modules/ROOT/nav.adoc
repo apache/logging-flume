@@ -19,6 +19,7 @@
 * xref:getinvolved.adoc[Get Involved]
 * xref:download.adoc[Download]
 * xref:security.adoc[Security]
+** xref:threat-model.adoc[Threat model]
 * Documentation
 ** xref:FlumeUserGuide.adoc[Flume User Guide]
 ** xref:FlumeDeveloperGuide.adoc[Flume Developer Guide]
