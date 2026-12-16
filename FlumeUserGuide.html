@@ -4733,7 +4733,9 @@ See <a href="/flume/2.x/kafka/user-guide.html#kafka-channel">Kafka Channel</a> i
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">encryption.cipherProvider</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Cipher provider type, supported types: AESCTRNOPADDING</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cipher provider type, supported types: AESGCMNOPADDING.
+Data files written with AESCTRNOPADDING by earlier versions remain readable,
+but new data files can no longer be written with it.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">encryption.keyProvider</p></td>
@@ -4888,7 +4890,7 @@ a1.channels.c1.dataDirs = /mnt/flume/data</code></pre>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.channels.c1.encryption.activeKey = key-0
-a1.channels.c1.encryption.cipherProvider = AESCTRNOPADDING
+a1.channels.c1.encryption.cipherProvider = AESGCMNOPADDING
 a1.channels.c1.encryption.keyProvider = JCEKSFILE
 a1.channels.c1.encryption.keyProvider.keyStoreFile = /path/to/my.keystore
 a1.channels.c1.encryption.keyProvider.keyStorePasswordFile = /path/to/my.keystore.password
@@ -4904,7 +4906,7 @@ a1.channels.c1.encryption.keyProvider.keys = key-0</code></pre>
     c1:
       encryption:
         activeKey: key-0
-        cipherProvider: AESCTRNOPADDING
+        cipherProvider: AESGCMNOPADDING
         keyProvider: JCEKSFILE
         keyProvider.keyStoreFile: /path/to/my.keystore
         keyProvider.keyStorePasswordFile: /path/to/my.keystore.password
@@ -4920,7 +4922,7 @@ a1.channels.c1.encryption.keyProvider.keys = key-0</code></pre>
     "c1": {
       "encryption": {
         "activeKey": "key-0",
-        "cipherProvider": "AESCTRNOPADDING",
+        "cipherProvider": "AESGCMNOPADDING",
         "keyProvider": "JCEKSFILE",
         "keyProvider.keyStoreFile": "/path/to/my.keystore",
         "keyProvider.keyStorePasswordFile": "/path/to/my.keystore.password",
@@ -4956,7 +4958,7 @@ a1.channels.c1.encryption.keyProvider.keys = key-0</code></pre>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.channels.c1.encryption.activeKey = key-1
-a1.channels.c1.encryption.cipherProvider = AESCTRNOPADDING
+a1.channels.c1.encryption.cipherProvider = AESGCMNOPADDING
 a1.channels.c1.encryption.keyProvider = JCEKSFILE
 a1.channels.c1.encryption.keyProvider.keyStoreFile = /path/to/my.keystore
 a1.channels.c1.encryption.keyProvider.keyStorePasswordFile = /path/to/my.keystore.password
@@ -4972,7 +4974,7 @@ a1.channels.c1.encryption.keyProvider.keys = key-0 key-1</code></pre>
     c1:
       encryption:
         activeKey: key-1
-        cipherProvider: AESCTRNOPADDING
+        cipherProvider: AESGCMNOPADDING
         keyProvider: JCEKSFILE
         keyProvider.keyStoreFile: /path/to/my.keystore
         keyProvider.keyStorePasswordFile: /path/to/my.keystore.password
@@ -4988,7 +4990,7 @@ a1.channels.c1.encryption.keyProvider.keys = key-0 key-1</code></pre>
     "c1": {
       "encryption": {
         "activeKey": "key-1",
-        "cipherProvider": "AESCTRNOPADDING",
+        "cipherProvider": "AESGCMNOPADDING",
         "keyProvider": "JCEKSFILE",
         "keyProvider.keyStoreFile": "/path/to/my.keystore",
         "keyProvider.keyStorePasswordFile": "/path/to/my.keystore.password",
@@ -5024,7 +5026,7 @@ a1.channels.c1.encryption.keyProvider.keys = key-0 key-1</code></pre>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">a1.channels.c1.encryption.activeKey = key-1
-a1.channels.c1.encryption.cipherProvider = AESCTRNOPADDING
+a1.channels.c1.encryption.cipherProvider = AESGCMNOPADDING
 a1.channels.c1.encryption.keyProvider = JCEKSFILE
 a1.channels.c1.encryption.keyProvider.keyStoreFile = /path/to/my.keystore
 a1.channels.c1.encryption.keyProvider.keyStorePasswordFile = /path/to/my.keystore.password
@@ -5041,7 +5043,7 @@ a1.channels.c1.encryption.keyProvider.keys.key-0.passwordFile = /path/to/key-0.p
     c1:
       encryption:
         activeKey: key-1
-        cipherProvider: AESCTRNOPADDING
+        cipherProvider: AESGCMNOPADDING
         keyProvider: JCEKSFILE
         keyProvider.keyStoreFile: /path/to/my.keystore
         keyProvider.keyStorePasswordFile: /path/to/my.keystore.password
@@ -5059,7 +5061,7 @@ a1.channels.c1.encryption.keyProvider.keys.key-0.passwordFile = /path/to/key-0.p
     "c1": {
       "encryption": {
         "activeKey": "key-1",
-        "cipherProvider": "AESCTRNOPADDING",
+        "cipherProvider": "AESGCMNOPADDING",
         "keyProvider": "JCEKSFILE",
         "keyProvider.keyStoreFile": "/path/to/my.keystore",
         "keyProvider.keyStorePasswordFile": "/path/to/my.keystore.password",
@@ -9808,6 +9810,11 @@ See <a href="/flume/2.x/rpc/user-guide.html#avro-compatibility">Avro compatibili
 <td class="tableblock halign-left valign-top"><p class="tableblock">aesctrnopadding</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">channel.file.encryption.AESCTRNoPaddingProvider</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">aesgcmnopadding</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/apache/logging-flume">logging-flume</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">channel.file.encryption.AESGCMNoPaddingProvider</p></td>
 </tr>
 </tbody>
 </table>

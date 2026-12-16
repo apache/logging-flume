@@ -184,6 +184,9 @@
 <div class="ulist">
 <ul>
 <li>
+<p>Add the <code>AESGCMNOPADDING</code> cipher provider to the file channel.</p>
+</li>
+<li>
 <p>Add a Bill of Materials (<code>flume-bom</code>) that manages the versions of all published Flume artifacts (<a href="https://issues.apache.org/jira/browse/FLUME-3456">FLUME-3456</a>)</p>
 </li>
 <li>
@@ -311,6 +314,9 @@
 </li>
 <li>
 <p>Move the Twitter source to its own repository (<a href="https://issues.apache.org/jira/browse/FLUME-3455">FLUME-3455</a>)</p>
+</li>
+<li>
+<p>Remove the encryption of new data files with the <code>AESCTRNOPADDING</code> cipher provider of the file channel: existing data files remain readable.</p>
 </li>
 <li>
 <p>Remove the <code>SourceType</code>, <code>SinkType</code>, <code>ChannelType</code>, <code>ChannelSelectorType</code>, <code>SinkProcessorType</code>, <code>ConfigFilterType</code>, <code>InterceptorType</code>, <code>EventSerializerType</code>, <code>EventDeserializerType</code>, <code>PathManagerType</code> and <code>ChannelSelectorConfiguration.ChannelSelectorConfigurationType</code> enums and the <code>ComponentWithClassName</code> interface. The <code>type</code> aliases of components are only provided by the <code>org.apache.flume.spi</code> service providers: the <code>irc</code> and <code>asynchbase</code> sinks and the <code>hadoop</code> configuration filter must be configured with their fully qualified class name. A fully qualified class name used as <code>type</code> only receives the generic configuration validation.</p>
