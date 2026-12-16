@@ -27,6 +27,8 @@ import com.google.common.base.Joiner;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -37,8 +39,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.flume.FlumeException;
 import org.apache.flume.channel.file.FileChannelConfiguration;
+import org.apache.flume.channel.file.LogFileV3;
 import org.apache.flume.channel.file.TestFileChannelBase;
 import org.apache.flume.channel.file.TestUtils;
+import org.apache.flume.channel.file.proto.ProtosFactory;
 import org.apache.flume.exception.ChannelException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -81,7 +85,7 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
         Map<String, String> encryptionProps =
                 EncryptionTestUtils.configureForKeyStore(keyStoreFile, keyStorePasswordFile, keyAliasPassword);
         encryptionProps.put(EncryptionConfiguration.KEY_PROVIDER, "JCEKSFILE");
-        encryptionProps.put(EncryptionConfiguration.CIPHER_PROVIDER, "AESCTRNOPADDING");
+        encryptionProps.put(EncryptionConfiguration.CIPHER_PROVIDER, "AESGCMNOPADDING");
         encryptionProps.put(EncryptionConfiguration.ACTIVE_KEY, "key-1");
         for (String key : encryptionProps.keySet()) {
             overrides.put(EncryptionConfiguration.ENCRYPTION_PREFIX + "." + key, encryptionProps.get(key));
@@ -171,7 +175,7 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
     public void testConfiguration() throws Exception {
         Map<String, String> overrides = Maps.newHashMap();
         overrides.put("encryption.activeKey", "key-1");
-        overrides.put("encryption.cipherProvider", "AESCTRNOPADDING");
+        overrides.put("encryption.cipherProvider", "AESGCMNOPADDING");
         overrides.put("encryption.keyProvider", "JCEKSFILE");
         overrides.put("encryption.keyProvider.keyStoreFile", keyStoreFile.getAbsolutePath());
         overrides.put("encryption.keyProvider.keyStorePasswordFile", keyStorePasswordFile.getAbsolutePath());
@@ -189,6 +193,87 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
         Assert.assertTrue(channel.isOpen());
         Set<String> out = consumeChannel(channel);
         compareInputAndOut(in, out);
+    }
+
+    @Test
+    public void testDecryptOnlyCipherProviderIsRejected() throws Exception {
+        String key =
+                Joiner.on(".").join(EncryptionConfiguration.ENCRYPTION_PREFIX, EncryptionConfiguration.CIPHER_PROVIDER);
+        for (String cipherProvider : new String[] {"AESCTRNOPADDING", AESCTRNoPaddingProvider.class.getName()}) {
+            Map<String, String> overrides = getOverridesForEncryption();
+            overrides.put(key, cipherProvider);
+            try {
+                createFileChannel(overrides);
+                Assert.fail("Expected IllegalStateException for " + cipherProvider);
+            } catch (IllegalStateException ex) {
+                Assert.assertTrue(ex.getMessage(), ex.getMessage().contains("AESGCMNOPADDING"));
+            }
+        }
+    }
+
+    @Test
+    public void testReadsDataFilesOfPreviousCipherProvider() throws Exception {
+        String key =
+                Joiner.on(".").join(EncryptionConfiguration.ENCRYPTION_PREFIX, EncryptionConfiguration.CIPHER_PROVIDER);
+        // Write data files in the format of earlier versions
+        Map<String, String> overrides = getOverridesForEncryption();
+        overrides.put(key, LegacyAESCTRNoPaddingProvider.class.getName());
+        channel = createFileChannel(overrides);
+        channel.start();
+        Assert.assertTrue(channel.isOpen());
+        Set<String> in = fillChannel(channel, "previous");
+        channel.stop();
+        // Record them as written by AESCTRNOPADDING, as earlier versions did
+        Assert.assertTrue(rewriteCipherProvider(LegacyAESCTRNoPaddingProvider.class.getName(), "AESCTRNOPADDING"));
+
+        // Read them back with the current configuration
+        overrides = getOverridesForEncryption();
+        channel = createFileChannel(overrides);
+        channel.start();
+        Assert.assertTrue(channel.isOpen());
+        compareInputAndOut(in, consumeChannel(channel));
+        in = fillChannel(channel, "current");
+        channel.stop();
+        channel = createFileChannel(overrides);
+        channel.start();
+        Assert.assertTrue(channel.isOpen());
+        compareInputAndOut(in, consumeChannel(channel));
+        Assert.assertTrue(cipherProviders().contains("AESGCMNOPADDING"));
+    }
+
+    private Set<String> cipherProviders() throws Exception {
+        Set<String> cipherProviders = new HashSet<>();
+        for (File dir : dataDirs) {
+            for (File file : dir.listFiles((d, name) -> name.endsWith(".meta"))) {
+                try (InputStream in = new FileInputStream(file)) {
+                    ProtosFactory.LogFileMetaData metaData = ProtosFactory.LogFileMetaData.parseDelimitedFrom(in);
+                    if (metaData.hasEncryption()) {
+                        cipherProviders.add(metaData.getEncryption().getCipherProvider());
+                    }
+                }
+            }
+        }
+        return cipherProviders;
+    }
+
+    private boolean rewriteCipherProvider(String from, String to) throws Exception {
+        boolean rewritten = false;
+        for (File dir : dataDirs) {
+            for (File file : dir.listFiles((d, name) -> name.endsWith(".meta"))) {
+                ProtosFactory.LogFileMetaData metaData;
+                try (InputStream in = new FileInputStream(file)) {
+                    metaData = ProtosFactory.LogFileMetaData.parseDelimitedFrom(in);
+                }
+                if (metaData.hasEncryption()
+                        && from.equals(metaData.getEncryption().getCipherProvider())) {
+                    ProtosFactory.LogFileMetaData.Builder builder = metaData.toBuilder();
+                    builder.getEncryptionBuilder().setCipherProvider(to);
+                    LogFileV3.writeDelimitedTo(builder.build(), file);
+                    rewritten = true;
+                }
+            }
+        }
+        return rewritten;
     }
 
     @Test
@@ -286,9 +371,12 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
         overrides.put(
                 Joiner.on(".").join(EncryptionConfiguration.ENCRYPTION_PREFIX, EncryptionConfiguration.CIPHER_PROVIDER),
                 "invalid");
-        channel = createFileChannel(overrides);
-        channel.start();
-        Assert.assertFalse(channel.isOpen());
+        try {
+            channel = createFileChannel(overrides);
+            Assert.fail();
+        } catch (FlumeException ex) {
+            Assert.assertTrue(ex.getMessage(), ex.getMessage().contains("cipher provider"));
+        }
     }
 
     @Test
@@ -297,9 +385,12 @@ public class TestFileChannelEncryption extends TestFileChannelBase {
         overrides.put(
                 Joiner.on(".").join(EncryptionConfiguration.ENCRYPTION_PREFIX, EncryptionConfiguration.CIPHER_PROVIDER),
                 String.class.getName());
-        channel = createFileChannel(overrides);
-        channel.start();
-        Assert.assertFalse(channel.isOpen());
+        try {
+            channel = createFileChannel(overrides);
+            Assert.fail();
+        } catch (FlumeException ex) {
+            Assert.assertTrue(ex.getMessage(), ex.getMessage().contains("cipher provider"));
+        }
     }
 
     @Test

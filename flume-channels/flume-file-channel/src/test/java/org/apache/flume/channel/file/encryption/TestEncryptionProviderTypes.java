@@ -46,10 +46,14 @@ public class TestEncryptionProviderTypes {
         byte[] plainText = {1, 2, 3, 4};
         for (String type :
                 new String[] {"AESCTRNOPADDING", "aesctrnopadding", AESCTRNoPaddingProvider.class.getName()}) {
+            assertTrue(type, CipherProviderFactory.getProvider(type) instanceof AESCTRNoPaddingProvider);
+        }
+        for (String type :
+                new String[] {"AESGCMNOPADDING", "aesgcmnopadding", AESGCMNoPaddingProvider.class.getName()}) {
             CipherProvider.Encryptor encryptor = CipherProviderFactory.getEncrypter(type, KEY);
             CipherProvider.Decryptor decryptor =
                     CipherProviderFactory.getDecrypter(type, KEY, encryptor.getParameters());
-            assertEquals(AESCTRNoPaddingProvider.TYPE, encryptor.getCodec());
+            assertEquals(AESGCMNoPaddingProvider.TYPE, encryptor.getCodec());
             assertArrayEquals(type, plainText, decryptor.decrypt(encryptor.encrypt(plainText)));
         }
     }

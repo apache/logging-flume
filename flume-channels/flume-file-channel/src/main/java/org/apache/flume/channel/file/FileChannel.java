@@ -38,6 +38,7 @@ import org.apache.flume.annotations.InterfaceStability;
 import org.apache.flume.channel.BasicChannelSemantics;
 import org.apache.flume.channel.BasicTransactionSemantics;
 import org.apache.flume.channel.file.Log.Builder;
+import org.apache.flume.channel.file.encryption.CipherProviderFactory;
 import org.apache.flume.channel.file.encryption.EncryptionConfiguration;
 import org.apache.flume.channel.file.encryption.KeyProvider;
 import org.apache.flume.channel.file.encryption.KeyProviderFactory;
@@ -224,6 +225,11 @@ public class FileChannel extends BasicChannelSemantics implements TransactionCap
             Preconditions.checkState(
                     !Strings.isNullOrEmpty(encryptionCipherProvider),
                     "Encryption configuration problem: " + EncryptionConfiguration.CIPHER_PROVIDER + " is missing");
+            Preconditions.checkState(
+                    CipherProviderFactory.getProvider(encryptionCipherProvider).canEncrypt(),
+                    "Encryption configuration problem: " + EncryptionConfiguration.CIPHER_PROVIDER + " "
+                            + encryptionCipherProvider + " can only read existing data files, use "
+                            + "AESGCMNOPADDING instead");
             Context keyProviderContext =
                     new Context(encryptionContext.getSubProperties(EncryptionConfiguration.KEY_PROVIDER + "."));
             encryptionKeyProvider = KeyProviderFactory.getInstance(encryptionKeyProviderName, keyProviderContext);

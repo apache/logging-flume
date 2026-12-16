@@ -58,7 +58,14 @@ public class CipherProviderFactory {
                 .build();
     }
 
-    private static CipherProvider getProvider(String cipherProviderType) {
+    /**
+     * Creates the cipher provider selected by a type.
+     *
+     * @param cipherProviderType the name of a registered cipher provider, or the fully qualified name of a
+     *                           {@link CipherProvider} class.
+     * @throws org.apache.flume.FlumeException if the type is unknown or the provider cannot be created.
+     */
+    public static CipherProvider getProvider(String cipherProviderType) {
         Preconditions.checkNotNull(cipherProviderType, "cipher provider type must not be null");
         return REGISTRY.create(cipherProviderType);
     }
