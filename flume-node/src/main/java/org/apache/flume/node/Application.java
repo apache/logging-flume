@@ -303,12 +303,11 @@ public class Application {
             option.setRequired(true);
             options.addOption(option);
 
-            option = new Option(
-                    "f", "conf-file", true, "specify a config file (required if -c, -u, and -z are missing)");
+            option = new Option("f", "conf-file", true, "specify a config file (required if -c and -u are missing)");
             option.setRequired(false);
             options.addOption(option);
 
-            option = new Option("u", "conf-uri", true, "specify a config uri (required if -c, -f and -z are missing)");
+            option = new Option("u", "conf-uri", true, "specify a config uri (required if -c and -f are missing)");
             option.setRequired(false);
             options.addOption(option);
 
@@ -358,11 +357,6 @@ public class Application {
 
             String agentName = commandLine.getOptionValue('n');
             boolean reload = !commandLine.hasOption("no-reload-conf");
-
-            boolean isZkConfigured = false;
-            if (commandLine.hasOption('z') || commandLine.hasOption("zkConnString")) {
-                isZkConfigured = true;
-            }
 
             List<URI> confUri = null;
             ConfigurationProvider provider = null;

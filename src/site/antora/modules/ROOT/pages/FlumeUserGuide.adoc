@@ -6807,30 +6807,6 @@ Flume 1.x supported Agent configurations via Zookeeper. _This was an experimenta
 is no longer included in Flume releases however the supporting code can still be found in the
 flume-zookeeper module in the logging-flume-legacy repository._
 
-The configuration file needs to be uploaded
-in the Zookeeper, under a configurable prefix. The configuration file is stored in Zookeeper Node data.
-Following is how the Zookeeper Node tree would look like for agents a1 and a2
-
-[source,properties]
-----
-- /flume
- |- /a1 [Agent config file]
- |- /a2 [Agent config file]
-----
-
-Once the configuration file is uploaded, start the agent with following options
-
-____
-$ java --conf conf -z zkhost:2181,zkhost1:2181 -p /flume --name a1 -jar MyFlume.jar
-____
-
-[cols=",,",options="header",]
-|===
-|Argument Name |Default |Description
-|*z* |-- |Zookeeper connection string. Comma separated list of hostname:port
-|*p* |/flume |Base Path in Zookeeper to store Agent configurations
-|===
-
 === Installing third-party plugins
 
 Flume 1.x was delivered as a single binary zip with a shell script and with classes

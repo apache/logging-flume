@@ -117,7 +117,6 @@
     <flume.baseline.artifactId>${project.artifactId}</flume.baseline.artifactId>
 
     <awaitility.version>4.4.0</awaitility.version>
-    <curator.version>5.9.0</curator.version>
     <fest-reflect.version>1.4.1</fest-reflect.version>
     <hadoop.version>3.5.0</hadoop.version>
     <junit.version>4.13.2</junit.version>
@@ -247,13 +246,6 @@
         <groupId>org.apache.flume</groupId>
         <artifactId>flume-core-test</artifactId>
         <version>${flume-project.version}</version>
-        <scope>test</scope>
-      </dependency>
-
-      <dependency>
-        <groupId>org.apache.curator</groupId>
-        <artifactId>curator-test</artifactId>
-        <version>${curator.version}</version>
         <scope>test</scope>
       </dependency>
 
