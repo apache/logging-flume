@@ -16,6 +16,8 @@
  */
 package org.apache.flume.channel.file.encryption;
 
+import aQute.bnd.annotation.Resolution;
+import aQute.bnd.annotation.spi.ServiceProvider;
 import com.google.common.base.Throwables;
 import java.nio.ByteBuffer;
 import java.security.InvalidKeyException;
@@ -24,6 +26,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
+import org.apache.flume.channel.file.encryption.spi.CipherProviderService;
+import org.apache.flume.spi.AbstractComponentProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -49,6 +53,18 @@ public class AESCTRNoPaddingProvider extends CipherProvider {
             random.nextBytes(seed);
             buffer.put(seed).putInt(1);
             return new AESCTRNoPaddingEncryptor(key, buffer.array());
+        }
+    }
+
+    /**
+     * Provides the {@code aesctrnopadding} cipher provider type.
+     */
+    @ServiceProvider(value = CipherProviderService.class, resolution = Resolution.OPTIONAL)
+    public static final class Provider extends AbstractComponentProvider<CipherProvider>
+            implements CipherProviderService {
+
+        public Provider() {
+            super("aesctrnopadding", AESCTRNoPaddingProvider::new);
         }
     }
 

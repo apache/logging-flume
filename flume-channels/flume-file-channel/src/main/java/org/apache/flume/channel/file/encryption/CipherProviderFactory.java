@@ -16,15 +16,28 @@
  */
 package org.apache.flume.channel.file.encryption;
 
+import aQute.bnd.annotation.Cardinality;
+import aQute.bnd.annotation.Resolution;
+import aQute.bnd.annotation.spi.ServiceConsumer;
 import com.google.common.base.Preconditions;
 import java.security.Key;
-import java.util.Locale;
-import org.apache.flume.FlumeException;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.apache.flume.channel.file.encryption.spi.CipherProviderService;
+import org.apache.flume.spi.internal.ComponentRegistry;
 
+/**
+ * Creates the encryptors and decryptors of the file channel.
+ *
+ * <p>A cipher provider type is either the name of a registered {@link CipherProviderService}, compared
+ * case-insensitively, or the fully qualified name of a {@link CipherProvider} class.</p>
+ */
+@ServiceConsumer(
+        value = CipherProviderService.class,
+        resolution = Resolution.OPTIONAL,
+        cardinality = Cardinality.MULTIPLE)
 public class CipherProviderFactory {
-    private static final Logger logger = LogManager.getLogger();
+
+    private static final ComponentRegistry<CipherProviderService, CipherProvider> REGISTRY = ComponentRegistry.of(
+            CipherProviderService.class, CipherProviderService::of, CipherProvider.class, "cipher provider");
 
     public static CipherProvider.Encryptor getEncrypter(String cipherProviderType, Key key) {
         if (cipherProviderType == null) {
@@ -45,41 +58,8 @@ public class CipherProviderFactory {
                 .build();
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private static CipherProvider getProvider(String cipherProviderType) {
         Preconditions.checkNotNull(cipherProviderType, "cipher provider type must not be null");
-        // try to find builder class in enum of known providers
-        CipherProviderType type;
-        try {
-            type = CipherProviderType.valueOf(cipherProviderType.toUpperCase(Locale.ENGLISH));
-        } catch (IllegalArgumentException e) {
-            logger.debug("Not in enum, loading provider class: {}", cipherProviderType);
-            type = CipherProviderType.OTHER;
-        }
-        Class<? extends CipherProvider> providerClass = type.getProviderClass();
-
-        // handle the case where they have specified their own builder in the config
-        if (providerClass == null) {
-            try {
-                Class c = Class.forName(cipherProviderType);
-                if (c != null && CipherProvider.class.isAssignableFrom(c)) {
-                    providerClass = (Class<? extends CipherProvider>) c;
-                } else {
-                    String errMessage = "Unable to instantiate provider from " + cipherProviderType;
-                    logger.error(errMessage);
-                    throw new FlumeException(errMessage);
-                }
-            } catch (ClassNotFoundException ex) {
-                logger.error("Class not found: " + cipherProviderType, ex);
-                throw new FlumeException(ex);
-            }
-        }
-        try {
-            return providerClass.newInstance();
-        } catch (Exception ex) {
-            String errMessage = "Cannot instantiate provider: " + cipherProviderType;
-            logger.error(errMessage, ex);
-            throw new FlumeException(errMessage, ex);
-        }
+        return REGISTRY.create(cipherProviderType);
     }
 }

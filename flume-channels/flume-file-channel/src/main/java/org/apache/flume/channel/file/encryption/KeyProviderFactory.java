@@ -16,60 +16,28 @@
  */
 package org.apache.flume.channel.file.encryption;
 
+import aQute.bnd.annotation.Cardinality;
+import aQute.bnd.annotation.Resolution;
+import aQute.bnd.annotation.spi.ServiceConsumer;
 import com.google.common.base.Preconditions;
-import java.util.Locale;
 import org.apache.flume.Context;
-import org.apache.flume.FlumeException;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.apache.flume.channel.file.encryption.spi.KeyProviderService;
+import org.apache.flume.spi.internal.ComponentRegistry;
 
+/**
+ * Creates the key providers of the file channel.
+ *
+ * <p>A key provider type is either the name of a registered {@link KeyProviderService}, compared
+ * case-insensitively, or the fully qualified name of a {@link KeyProvider.Builder} class.</p>
+ */
+@ServiceConsumer(value = KeyProviderService.class, resolution = Resolution.OPTIONAL, cardinality = Cardinality.MULTIPLE)
 public class KeyProviderFactory {
-    private static final Logger logger = LogManager.getLogger();
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static final ComponentRegistry<KeyProviderService, KeyProvider.Builder> REGISTRY = ComponentRegistry.of(
+            KeyProviderService.class, KeyProviderService::of, KeyProvider.Builder.class, "key provider");
+
     public static KeyProvider getInstance(String keyProviderType, Context context) {
         Preconditions.checkNotNull(keyProviderType, "key provider type must not be null");
-
-        // try to find builder class in enum of known providers
-        KeyProviderType type;
-        try {
-            type = KeyProviderType.valueOf(keyProviderType.toUpperCase(Locale.ENGLISH));
-        } catch (IllegalArgumentException e) {
-            logger.debug("Not in enum, loading provider class: {}", keyProviderType);
-            type = KeyProviderType.OTHER;
-        }
-        Class<? extends KeyProvider.Builder> providerClass = type.getBuilderClass();
-
-        // handle the case where they have specified their own builder in the config
-        if (providerClass == null) {
-            try {
-                Class c = Class.forName(keyProviderType);
-                if (c != null && KeyProvider.Builder.class.isAssignableFrom(c)) {
-                    providerClass = (Class<? extends KeyProvider.Builder>) c;
-                } else {
-                    String errMessage = "Unable to instantiate Builder from " + keyProviderType;
-                    logger.error(errMessage);
-                    throw new FlumeException(errMessage);
-                }
-            } catch (ClassNotFoundException ex) {
-                logger.error("Class not found: " + keyProviderType, ex);
-                throw new FlumeException(ex);
-            }
-        }
-
-        // build the builder
-        KeyProvider.Builder provider;
-        try {
-            provider = providerClass.newInstance();
-        } catch (InstantiationException ex) {
-            String errMessage = "Cannot instantiate builder: " + keyProviderType;
-            logger.error(errMessage, ex);
-            throw new FlumeException(errMessage, ex);
-        } catch (IllegalAccessException ex) {
-            String errMessage = "Cannot instantiate builder: " + keyProviderType;
-            logger.error(errMessage, ex);
-            throw new FlumeException(errMessage, ex);
-        }
-        return provider.build(context);
+        return REGISTRY.create(keyProviderType).build(context);
     }
 }

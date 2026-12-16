@@ -16,6 +16,8 @@
  */
 package org.apache.flume.channel.file.encryption;
 
+import aQute.bnd.annotation.Resolution;
+import aQute.bnd.annotation.spi.ServiceProvider;
 import com.google.common.base.Charsets;
 import com.google.common.base.Joiner;
 import com.google.common.base.Preconditions;
@@ -29,6 +31,8 @@ import java.security.Key;
 import java.security.KeyStore;
 import java.util.Map;
 import org.apache.flume.Context;
+import org.apache.flume.channel.file.encryption.spi.KeyProviderService;
+import org.apache.flume.spi.AbstractComponentProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -74,6 +78,18 @@ public class JCEFileKeyProvider extends KeyProvider {
             String msg = e.getClass().getName() + ": " + e.getMessage() + ". " + "Key = " + alias + ", passwordFile = "
                     + passwordFile;
             throw new RuntimeException(msg, e);
+        }
+    }
+
+    /**
+     * Provides the {@code jceksfile} key provider type.
+     */
+    @ServiceProvider(value = KeyProviderService.class, resolution = Resolution.OPTIONAL)
+    public static final class Provider extends AbstractComponentProvider<KeyProvider.Builder>
+            implements KeyProviderService {
+
+        public Provider() {
+            super("jceksfile", Builder::new);
         }
     }
 
