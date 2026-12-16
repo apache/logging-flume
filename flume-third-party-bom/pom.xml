@@ -71,7 +71,6 @@
     <snappy-java.version>1.1.10.12</snappy-java.version>
     <system-rules.version>1.19.0</system-rules.version>
     <zlib.version>1.1.3</zlib.version>
-    <zookeeper.version>3.10.0</zookeeper.version>
     <os.maven.version>1.7.1</os.maven.version>
   </properties>
 
@@ -339,6 +338,15 @@
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-reload4j</artifactId>
           </exclusion>
+          <!-- Only needed by the ZooKeeper-based Hadoop services, which Flume does not use -->
+          <exclusion>
+            <groupId>org.apache.curator</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
+          <exclusion>
+            <groupId>org.apache.zookeeper</groupId>
+            <artifactId>*</artifactId>
+          </exclusion>
         </exclusions>
       </dependency>
       <dependency>
@@ -428,18 +436,6 @@
         <groupId>org.apache.hadoop</groupId>
         <artifactId>hadoop-distcp</artifactId>
         <version>${hadoop.version}</version>
-      </dependency>
-
-      <dependency>
-        <groupId>org.apache.zookeeper</groupId>
-        <artifactId>zookeeper</artifactId>
-        <version>${zookeeper.version}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>*</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
 
       <!-- For ThreadSafe and GuardedBy annotations -->
