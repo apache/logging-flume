@@ -319,6 +319,9 @@
 <p>Remove the <code>ChannelConfigurationType</code>, <code>SourceConfigurationType</code>, <code>SinkConfigurationType</code>, <code>SinkProcessorConfigurationType</code> and <code>ConfigFilterConfigurationType</code> enums and <code>ComponentConfiguration.isNotFoundConfigClass()</code>: none of the configuration classes they referenced existed. Components are validated by the generic configuration of their kind, unless their <code>config</code> property names a custom configuration class.</p>
 </li>
 <li>
+<p>Remove the <code>CipherProviderType</code> and <code>KeyProviderType</code> enums of the file channel. The <code>encryption.cipherProvider</code> and <code>encryption.keyProvider</code> aliases are provided by the new <code>org.apache.flume.channel.file.encryption.spi</code> service providers, and are resolved like the <code>type</code> of other components.</p>
+</li>
+<li>
 <p>Remove the components depending on the Hadoop ecosystem: the HDFS, Hive, HBase and Kudu sinks</p>
 </li>
 <li>
