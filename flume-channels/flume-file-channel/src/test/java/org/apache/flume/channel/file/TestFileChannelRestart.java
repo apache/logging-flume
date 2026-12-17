@@ -16,6 +16,7 @@
  */
 package org.apache.flume.channel.file;
 
+import static org.apache.flume.channel.file.TestUtils.awaitCheckpointBackup;
 import static org.apache.flume.channel.file.TestUtils.compareInputAndOut;
 import static org.apache.flume.channel.file.TestUtils.consumeChannel;
 import static org.apache.flume.channel.file.TestUtils.doForcedCheckpoint;
@@ -160,7 +161,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         // Drop the channel reference so the GC can release the checkpoint mapping.
@@ -199,7 +200,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -236,7 +237,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         // Drop the channel reference so the GC can release the checkpoint mapping.
@@ -275,7 +276,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -312,7 +313,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -353,7 +354,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -394,7 +395,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -502,14 +503,18 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in2.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         tx.commit();
         tx.close();
         channel.stop();
         File inflight = new File(checkpointDir, name);
+        // Flip the first byte of the checksum:
+        // a random byte would leave the file intact once in 256 runs.
         RandomAccessFile writer = new RandomAccessFile(inflight, "rw");
-        writer.write(new Random().nextInt());
+        int first = writer.read();
+        writer.seek(0);
+        writer.write(~first);
         writer.close();
         channel = createFileChannel(overrides);
         channel.start();
@@ -540,7 +545,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -576,7 +581,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         forceCheckpoint(channel);
         if (backup) {
-            Thread.sleep(2000);
+            awaitCheckpointBackup(channel);
         }
         channel.stop();
         File checkpoint = new File(checkpointDir, "checkpoint");
@@ -707,7 +712,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertEquals(100, in.size());
         Thread.sleep(5000);
         forceCheckpoint(channel);
-        Thread.sleep(5000);
+        awaitCheckpointBackup(channel);
         in = putEvents(channel, "restart", 10, 100);
         takeEvents(channel, 10, 100);
         Assert.assertEquals(100, in.size());
@@ -843,8 +848,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         putEvents(channel, "restart", 10, 100);
         forceCheckpoint(channel);
 
-        // Wait for the backup checkpoint
-        Thread.sleep(2000);
+        awaitCheckpointBackup(channel);
 
         Assert.assertTrue(compressedBackupCheckpoint.exists());
 
@@ -879,7 +883,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Assert.assertTrue(channel.isOpen());
         Set<String> in = fillChannel(channel, "restart");
         forceCheckpoint(channel);
-        Thread.sleep(2000);
+        awaitCheckpointBackup(channel);
         Assert.assertEquals(compressedBackupCheckpoint.exists(), originalCheckpointCompressed);
         Assert.assertEquals(uncompressedBackupCheckpoint.exists(), !originalCheckpointCompressed);
         channel.stop();
@@ -897,7 +901,7 @@ public class TestFileChannelRestart extends TestFileChannelBase {
         Set<String> out = consumeChannel(channel);
         compareInputAndOut(in, out);
         forceCheckpoint(channel);
-        Thread.sleep(2000);
+        awaitCheckpointBackup(channel);
         Assert.assertEquals(compressedBackupCheckpoint.exists(), !originalCheckpointCompressed);
         Assert.assertEquals(uncompressedBackupCheckpoint.exists(), originalCheckpointCompressed);
     }
