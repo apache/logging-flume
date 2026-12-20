@@ -75,7 +75,7 @@
 
   <properties>
 
-    <revision>2.0.0</revision>
+    <revision>2.1.0-SNAPSHOT</revision>
 
     <!-- Version of the artifacts released from the main `logging-flume` repository -->
     <flume-project.version>${revision}</flume-project.version>

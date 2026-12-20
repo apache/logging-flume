@@ -20,26 +20,6 @@ ${"[#release-notes-" + release.version?replace("[^a-zA-Z0-9]", "-", "r") + "]"}
 
 <#if release.date?has_content>Release date:: ${release.date}</#if>
 
-Apache Flume 2.0.0 is a new major release, which concentrates on modularisation:
-
-* Flume requires Java 17.
-* Client applications depend on `flume-sdk`, which only contains the client API.
-Plugins and agents depend on `flume-core`, as they depended on `flume-ng-core` in Flume 1.x.
-* Every package belongs to a single artifact, and the public packages are exported to JPMS and OSGi.
-* All artifacts are published under the `org.apache.flume` groupId and without `ng` in their names, e.g. `flume-ng-core` becomes `flume-core`.
-* Components register their `type` aliases with `ServiceLoader`.
-
-Many components were removed from the main release.
-The following ones will be released as separate sub-projects, with their own version numbers:
-
-* the Avro and Thrift clients, sources and sinks, and the spooling directory source (`logging-flume-rpc`),
-* the HTTP source and sink (`logging-flume-http`),
-* the JDBC channel (`logging-flume-jdbc`),
-* the JMS source (`logging-flume-jms`),
-* the Kafka source, channel and sink (`logging-flume-kafka`),
-* the MongoDB sink (`logging-flume-mongodb`),
-* the Spring Boot support (`logging-flume-spring-boot`).
-
-The other ones are dormant: the HDFS, Hive, HBase and Kudu sinks, the IRC sink, the Morphline Solr sink, the Scribe and Twitter sources, and the legacy Avro and Thrift sources.
+This release...
 
 <#include "../.changelog.adoc.ftl">

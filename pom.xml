@@ -98,7 +98,7 @@
   </ciManagement>
 
   <properties>
-    <revision>2.0.0</revision>
+    <revision>2.1.0-SNAPSHOT</revision>
 
     <!-- Dummy value; overwritten by CI at release time. Do not edit manually. -->
     <project.build.outputTimestamp>2026-12-16T22:59:35Z</project.build.outputTimestamp>
