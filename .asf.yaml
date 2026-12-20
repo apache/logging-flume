@@ -118,7 +118,7 @@ project:
       Flume projects.
     short_description: Apache Flume is a distributed, reliable, and available system for efficiently collecting, aggregating and moving large amounts of log data from many different sources to a centralized data store.
     homepage: https://flume.apache.org/
-    download_page: https://flume.apache.org/2.x/download.html
+    download_page: https://logging.apache.org/flume/2.x/download.html
     bug_database: https://github.com/apache/logging-flume/issues
     mailing_lists: https://flume.apache.org/mailinglists.html
     security_contact: security@logging.apache.org
