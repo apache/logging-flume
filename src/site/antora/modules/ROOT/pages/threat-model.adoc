@@ -36,7 +36,8 @@ It follows that:
 * **Transport security** (encryption, peer authentication, and authorization of the clients connecting to a source) is the **deployer's responsibility**.
 Flume does not depend on it, and the absence of such an option, or leaving it disabled, is **not** a vulnerability.
 * When a security feature is **enabled**, Flume must provide the protection it documents: TLS must protect the confidentiality and integrity of the traffic and authenticate the peer as configured, authentication must reject unauthenticated clients, and the encryption of the `file` channel must protect the confidentiality of the stored events.
-An insecure default within an enabled feature is a vulnerability; an explicit opt-out chosen by the operator is not.
+An insecure default is **not** a vulnerability: configuring the feature securely is the deployer's responsibility.
+A setting that does not provide the protection it documents is.
 These features do not extend the guarantees to availability: an agent remains deployed in a secure network.
 * Agents **must not** be exposed to untrusted networks, such as the public internet.
 * The monitoring endpoints (the HTTP, Prometheus and Ganglia monitoring services) are unauthenticated and are reachable only from the secure network.
