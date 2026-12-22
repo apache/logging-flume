@@ -120,8 +120,10 @@ project:
     homepage: https://flume.apache.org/
     download_page: https://logging.apache.org/flume/2.x/download.html
     bug_database: https://github.com/apache/logging-flume/issues
-    mailing_lists: https://flume.apache.org/mailinglists.html
+    mailing_lists: https://logging.apache.org/support.html
     security_contact: security@logging.apache.org
+    threat_model_link: https://logging.apache.org/flume/2.x/threat-model.html
+    threat_model_src_link: https://raw.githubusercontent.com/apache/logging-flume/refs/heads/main-site-pro/src/site/antora/modules/ROOT/pages/threat-model.adoc
     repositories:
     - https://github.com/apache/logging-flume.git
     categories:
@@ -131,6 +133,42 @@ project:
     version_method: semver
     cycle_match: (\d+\.\d+)\..*
   policy:
+    # The templates contain no release notes: they link to the staged and the production website.
+    announce_release_template_url: https://raw.githubusercontent.com/apache/logging-flume/refs/heads/main/.github/templates/email-announce.txt
+    start_vote_subject: '[VOTE] Release {{PROJECT_NAME}} {{VERSION}} ({{TAG}})'
+    start_vote_template_url: https://raw.githubusercontent.com/apache/logging-flume/refs/heads/main/.github/templates/email-vote.txt
+    download_path_suffix: flume/{{VERSION}}
     license_check_mode: RAT
+    vote_recipients:
+      to: dev@logging.apache.org
+    announce_recipients:
+      to: flume-users@logging.apache.org
+      cc:
+      - announce@apache.org
+      - dev@logging.apache.org
+  distributions:
+  - platform: maven
+    owner_namespace: org.apache.flume
+    packages:
+    - flume-auth
+    - flume-config-filter-api
+    - flume-core
+    - flume-core-bom
+    - flume-core-test
+    - flume-environment-variable-config-filter
+    - flume-external-process-config-filter
+    - flume-file-channel
+    - flume-ganglia-monitor
+    - flume-http-monitor
+    - flume-netcat-source
+    - flume-node
+    - flume-parent
+    - flume-prometheus-monitor
+    - flume-sdk
+    - flume-spillable-memory-channel
+    - flume-syslog-source
+    - flume-taildir-source
+    - flume-third-party-bom
+    - flume-tools
   features:
     atr_sync: true

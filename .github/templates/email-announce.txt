@@ -1,0 +1,7 @@
+The Apache Logging Services team is pleased to announce the `{{VERSION}}` release of Apache {{PROJECT_NAME}}. Apache Flume is a distributed, reliable, and available service for efficiently collecting, aggregating, and moving large amounts of log data. For further information (support, download, etc.) see the project website[1]. The release can be downloaded from the download page[2], and its changes are listed in the release notes[3].
+
+[1] https://logging.apache.org/flume/2.x/index.html
+[2] https://logging.apache.org/flume/2.x/download.html
+[3] https://logging.apache.org/flume/2.x/release-notes.html
+
+{{YOUR_FULL_NAME}} ({{YOUR_ASF_ID}})
