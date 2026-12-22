@@ -1,0 +1,26 @@
+This is a vote to release the Apache {{PROJECT_NAME}} `{{VERSION}}`.
+
+Website: https://logging.staged.apache.org/flume/{{VERSION}}
+Release notes: https://logging.staged.apache.org/flume/{{VERSION}}/release-notes.html
+GitHub: https://github.com/apache/logging-flume
+Commit: {{COMMIT}}
+Distribution: https://dist.apache.org/repos/dist/dev/logging/flume/{{VERSION}}
+Nexus: {{STAGING_REPOSITORIES}}
+ATR: {{REVIEW_URL}}
+ATR manifest: {{MANIFEST_URL}}
+Signing key: 0x077e8893a6dcc33dd4a4d5b256e73ba9a0b592d0
+KEYS: https://downloads.apache.org/logging/KEYS
+Review kit: https://logging.apache.org/logging-parent/release-review-instructions.html
+
+Please download, test, and cast your votes.
+
+[ ] +1, release the artifacts
+[ ] +0, abstain
+[ ] -1, don't release, because...
+
+You can vote by replying to this email, or through the Apache Trusted Releases (ATR) platform at the ATR link above. The ATR page also lets you download the artifacts, and the ATR manifest lists them with their digests (ATR revision {{REVISION}}, tagged {{TAG}}).
+
+This vote is open for {{DURATION}} hours and will pass unless getting a net negative vote count. All votes are welcome and we encourage everyone to test the release, but only the Logging Services PMC votes are officially counted. At least 3 +1 votes and more positive than negative votes are required.
+
+Thanks,
+{{YOUR_FULL_NAME}} ({{YOUR_ASF_ID}})
