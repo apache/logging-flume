@@ -1,4 +1,5 @@
 publish:
+  profile: ~
   whoami: main-site-pro-out
   subdir: content/flume/2.x
 
@@ -8,6 +9,6 @@ publish:
 #
 # Random values to cause a change:
 #
-# - Seed: 30367
-# - Commit ID: 5a246d0e4f44668539b2309d692c2fe66ec850d4
-# - Timestamp: 2026-12-20T20:07:52Z
+# - Seed: 12647
+# - Commit ID: 4d4c78c2e2cfe352a23c9202073cf34c7c8d805b
+# - Timestamp: 2026-12-22T15:08:02Z
